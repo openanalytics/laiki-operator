@@ -1,0 +1,45 @@
+/*
+ * laiki-internal
+ *
+ * Copyright (C) 2024 Open Analytics
+ *
+ * ===========================================================================
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the Apache License as published by
+ * The Apache Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * Apache License for more details.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/>
+ */
+package eu.openanalytics.laiki.internal.json
+
+import eu.openanalytics.laiki.api.LaikiJsonList
+import eu.openanalytics.laiki.api.LaikiJsonObject
+import eu.openanalytics.laiki.api.LaikiMutableJsonList
+
+internal class LaikiJsonListImpl<T>(private val list: List<T>, private val path: String) : List<T> by list, LaikiJsonList<T> {
+
+    override fun toMutable(): LaikiMutableJsonList<T> {
+        val res = ArrayList<T>()
+        for (value in this) {
+            when (value) {
+                is LaikiJsonObject -> res.add(value.toMutable() as T)
+                is LaikiJsonList<*> -> res.add(value.toMutable() as T)
+                else -> res.add(value)
+            }
+        }
+        return LaikiMutableJsonListImpl(res, path)
+    }
+
+    override fun hash(): String = yamlHash(this)
+
+    override fun path() = path
+
+}

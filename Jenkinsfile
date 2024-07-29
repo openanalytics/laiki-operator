@@ -12,17 +12,17 @@ pipeline {
 
     stages {
 
-        stage('build and deploy to nexus'){
+        stage('build and deploy to nexus') {
 
             steps {
 
                 container('laiki-build') {
 
-                     configFileProvider([configFile(fileId: 'maven-settings-rsb', variable: 'MAVEN_SETTINGS_RSB')]) {
+                    configFileProvider([configFile(fileId: 'maven-settings-rsb', variable: 'MAVEN_SETTINGS_RSB')]) {
 
-                         sh 'mvn -B -s $MAVEN_SETTINGS_RSB -U clean deploy -DskipTests'
+                        sh 'mvn -B -s $MAVEN_SETTINGS_RSB -U clean deploy -DskipTests'
 
-                     }
+                    }
                 }
             }
         }

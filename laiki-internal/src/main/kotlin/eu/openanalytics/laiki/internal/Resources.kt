@@ -1,0 +1,51 @@
+/*
+ * laiki-internal
+ *
+ * Copyright (C) 2024 Open Analytics
+ *
+ * ===========================================================================
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the Apache License as published by
+ * The Apache Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * Apache License for more details.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/>
+ */
+package eu.openanalytics.laiki.internal
+
+import eu.openanalytics.laiki.api.LaikiResource
+import eu.openanalytics.laiki.api.Type
+import eu.openanalytics.laiki.api.error
+
+class Resources(container: Container) {
+
+    private val resources = hashMapOf<Type<out LaikiResource>, ArrayList<LaikiResource>>()
+
+    init {
+        for (type in container.getResourceTypes()) {
+            resources[type.value] = arrayListOf()
+        }
+    }
+
+    fun add(type: Type<out LaikiResource>, resource: LaikiResource): Result<Unit> = runCatching {
+        resources[type]?.add(resource) ?: return Result.error("Unknown resource-type: '${type.name}'")
+    }
+
+    fun addAll(type: Type<out LaikiResource>, resources: List<LaikiResource>): Result<Unit> = runCatching {
+        this.resources[type]?.addAll(resources) ?: return Result.error("Unknown resource-type: '${type.name}'")
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun <R : LaikiResource> get(type: Type<R>): List<R> {
+        val resourcesForType = resources.get(type) ?: listOf<R>()
+        return resourcesForType as List<R>
+    }
+
+}

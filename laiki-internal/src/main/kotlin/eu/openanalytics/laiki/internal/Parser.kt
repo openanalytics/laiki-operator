@@ -1,0 +1,133 @@
+/*
+ * laiki-internal
+ *
+ * Copyright (C) 2024 Open Analytics
+ *
+ * ===========================================================================
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the Apache License as published by
+ * The Apache Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * Apache License for more details.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/>
+ */
+package eu.openanalytics.laiki.internal
+
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.PropertyNamingStrategies
+import com.fasterxml.jackson.databind.exc.MismatchedInputException
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException
+import com.fasterxml.jackson.databind.module.SimpleModule
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
+import com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException
+import com.fasterxml.jackson.module.kotlin.registerKotlinModule
+import eu.openanalytics.laiki.api.LaikiResource
+import eu.openanalytics.laiki.api.LaikiResourceMetadata
+import eu.openanalytics.laiki.api.LaikiSpec
+import eu.openanalytics.laiki.api.LaikiTarget
+import eu.openanalytics.laiki.api.LaikiTargetMetadata
+import eu.openanalytics.laiki.api.Type
+import eu.openanalytics.laiki.api.error
+import eu.openanalytics.laiki.api.orThrow
+import eu.openanalytics.laiki.api.success
+import eu.openanalytics.laiki.api.validationError
+import eu.openanalytics.laiki.internal.dto.LaikiResourceDto
+import eu.openanalytics.laiki.internal.json.LaikiJsonListDeserializer
+import eu.openanalytics.laiki.internal.json.LaikiJsonObjectDeserializer
+import io.github.oshai.kotlinlogging.KotlinLogging
+import org.apache.commons.io.FileUtils
+import org.apache.commons.io.filefilter.DirectoryFileFilter
+import org.apache.commons.io.filefilter.RegexFileFilter
+import java.io.File
+
+class Parser(private val container: Container) {
+
+    private val objectMapper = ObjectMapper(YAMLFactory())
+    private val logger = KotlinLogging.logger {}
+
+    val resources = Resources(container)
+    val targets = Targets(container)
+
+    init {
+        objectMapper.registerKotlinModule()
+        objectMapper.setPropertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
+        val module = SimpleModule()
+        module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
+        module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
+        objectMapper.registerModule(module)
+    }
+
+    fun parse() = runCatching {
+        val dir = File("input")
+        val files = FileUtils.listFiles(dir, RegexFileFilter("^.*\\.(yml|yaml)$"), DirectoryFileFilter.DIRECTORY)
+
+        for (file in files) {
+            val dto = readFile(file).getOrThrow()
+            if (dto.laikiMetadata.resourceType != null) {
+                parseResource(dto, file).orThrow { "Error parsing file: '${file.path}' as resource of type: '${dto.laikiMetadata.resourceType}: ${it.message}" }
+            } else if (dto.laikiMetadata.targetType != null) {
+                parseTarget(dto, file).orThrow { "Error parsing file: '${file.path}' as target of type: '${dto.laikiMetadata.targetType}': ${it.message}" }
+            }
+        }
+    }
+
+    private fun readFile(file: File): Result<LaikiResourceDto> {
+        val dto = try {
+            objectMapper.readValue(file, LaikiResourceDto::class.java)
+        } catch (e: UnrecognizedPropertyException) {
+            return Result.error("Error parsing file: '${file.path}', found unrecognized property: ${e.propertyName}")
+        } catch (e: MissingKotlinParameterException) {
+            return Result.error("Error parsing file: '${file.path}', required property '${e.path.last().fieldName}' missing")
+        } catch (e: MismatchedInputException) {
+            return Result.error("Error parsing file: '${file.path}', invalid input")
+        }
+
+        if (dto.laikiMetadata.resourceType != null && dto.laikiMetadata.targetType != null) {
+            return Result.error("Error parsing file: '${file.path}', both target-type and resource-type provided!")
+        }
+
+        if (dto.laikiMetadata.resourceType == null && dto.laikiMetadata.targetType == null) {
+            return Result.error("Error parsing file: '${file.path}', no target-type or resource-type provided!")
+        }
+
+        return Result.success(dto)
+    }
+
+    private fun parseResource(dto: LaikiResourceDto, file: File): Result<Unit> {
+        val resourceType = dto.laikiMetadata.resourceType ?: return Result.error("ResourceType cannot be null")
+        val type = container.getResourceType(resourceType) ?: return Result.validationError("Unknown resource-type: '${resourceType}'")
+        val metadata = LaikiResourceMetadata(type, resourceType, file.path)
+        val spec = LaikiSpec(dto.laikiSpec)
+        val resource = createResource(type, spec, metadata)
+        return resources.add(type, resource)
+    }
+
+    private fun <T : LaikiResource> createResource(type: Type<T>, spec: LaikiSpec, metadata: LaikiResourceMetadata): LaikiResource {
+        val factory = container.getResourceFactory(type)
+        return factory(spec, metadata)
+    }
+
+    private fun parseTarget(dto: LaikiResourceDto, file: File): Result<Unit> {
+        val targetType = dto.laikiMetadata.targetType ?: return Result.error("TargetType cannot be null")
+        val type = container.getTargetType(targetType) ?: return Result.error("Unknown target-type: '${targetType}'")
+        val name = dto.laikiMetadata.name ?: return Result.validationError("Property 'laiki-metadata.name' missing")
+        val namespace = dto.laikiMetadata.namespace ?: return Result.validationError("Property 'laiki-metadata.namespace' missing")
+        val metadata = LaikiTargetMetadata(type, dto.laikiMetadata.targetType, file.path, name, namespace)
+        val target = createTarget(type, container, LaikiSpec(dto.laikiSpec), metadata)
+        targets.add(type, target)
+        return Result.success()
+    }
+
+    private fun <T : LaikiTarget> createTarget(type: Type<T>, container: Container, spec: LaikiSpec, metadata: LaikiTargetMetadata): T {
+        val factory = container.getTargetFactory(type)
+        return factory(spec, metadata)
+    }
+
+}

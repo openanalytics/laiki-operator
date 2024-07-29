@@ -1,0 +1,4 @@
+eu.openanalytics.laiki.modules.shinyproxy.Bootstrap
+eu.openanalytics.laiki.modules.crane.Bootstrap
+eu.openanalytics.laiki.modules.prepuller.Bootstrap
+eu.openanalytics.laiki.modules.aws.Bootstrap

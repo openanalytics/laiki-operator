@@ -1,0 +1,63 @@
+/*
+ * laiki-internal
+ *
+ * Copyright (C) 2024 Open Analytics
+ *
+ * ===========================================================================
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the Apache License as published by
+ * The Apache Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * Apache License for more details.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/>
+ */
+package eu.openanalytics.laiki.internal.runner
+
+import eu.openanalytics.laiki.api.LaikiResource
+import eu.openanalytics.laiki.api.LaikiTarget
+import eu.openanalytics.laiki.api.Type
+import eu.openanalytics.laiki.api.orThrow
+import eu.openanalytics.laiki.internal.Container
+import eu.openanalytics.laiki.internal.Resources
+import eu.openanalytics.laiki.internal.Targets
+import io.github.oshai.kotlinlogging.KotlinLogging
+
+class WorkflowRunner(private val container: Container) {
+
+    private val logger = KotlinLogging.logger {}
+
+    fun run(resources: Resources, targets: Targets) = runCatching {
+        for (resourceType in container.getResourceTypes()) {
+            for (targetType in container.getTargetTypes()) {
+                runWorkflow(resourceType.value, targetType.value, container, resources, targets).orThrow()
+            }
+        }
+    }
+
+    private fun <R : LaikiResource, T : LaikiTarget> runWorkflow(resourceType: Type<R>,
+                                                                 targetType: Type<T>,
+                                                                 container: Container,
+                                                                 resources: Resources,
+                                                                 targets: Targets) = runCatching {
+
+        for (workflow in container.getWorkflows(resourceType, targetType)) {
+            val resourcesForType = resources.get(resourceType)
+            val target = targets.get(targetType)
+            if (target == null) {
+                logger.warn { "No target found for target type '${targetType}', ignoring workflow '${workflow.name}'" }
+                continue
+            }
+            for (resource in resourcesForType) {
+                workflow.process(resource, target).orThrow { "Error processing resource: '${resource.metadata.src}' using workflow: '${workflow.name}', error: ${it.message}" }
+            }
+        }
+    }
+
+}

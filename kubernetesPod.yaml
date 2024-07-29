@@ -11,11 +11,11 @@ spec:
         - cat
       tty: true
       resources:
-       requests:
-         ephemeral-storage: "20Gi"
-         memory: "2Gi"
-         cpu: "1.0"
-       limits:
-         ephemeral-storage: "20Gi"
-         memory: "4Gi"
-         cpu: "1.5"
+        requests:
+          ephemeral-storage: "20Gi"
+          memory: "2Gi"
+          cpu: "1.0"
+        limits:
+          ephemeral-storage: "20Gi"
+          memory: "4Gi"
+          cpu: "1.5"

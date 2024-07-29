@@ -1,0 +1,37 @@
+/*
+ * laiki-modules
+ *
+ * Copyright (C) 2024 Open Analytics
+ *
+ * ===========================================================================
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the Apache License as published by
+ * The Apache Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * Apache License for more details.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/>
+ */
+package eu.openanalytics.laiki.modules.prepuller
+
+import eu.openanalytics.laiki.api.LaikiWorkflow
+import eu.openanalytics.laiki.api.success
+import eu.openanalytics.laiki.modules.shinyproxy.ShinyProxyApp
+
+class ShinyProxyAppToPrePullerWorkflow : LaikiWorkflow<ShinyProxyApp, PrePullerTarget>("ShinyProxyAppToPrePullerWorkflow") {
+
+    override fun process(resource: ShinyProxyApp, target: PrePullerTarget): Result<Unit> = runCatching {
+        val laikiSpec = resource.spec.getSpec()
+        val image = laikiSpec.getStringOrNull("container-image") ?: return Result.success()
+        if (!image.contains("#{")) {
+            target.addImage(image)
+        }
+    }
+
+}
