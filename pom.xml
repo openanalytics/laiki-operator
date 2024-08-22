@@ -13,13 +13,13 @@
 
     <organization>
         <name>Open Analytics NV</name>
-        <url>https://www.shinyproxy.io/</url>
     </organization>
 
     <modules>
         <module>laiki-internal</module>
         <module>laiki-api</module>
         <module>laiki-modules</module>
+        <module>laiki-run</module>
     </modules>
 
     <properties>

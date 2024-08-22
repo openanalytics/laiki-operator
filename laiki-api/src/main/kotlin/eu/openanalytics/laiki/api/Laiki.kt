@@ -30,6 +30,8 @@ interface Laiki {
 
     fun <T> createMutableJsonList(data: List<T>): LaikiMutableJsonList<T>
 
+    suspend fun run()
+
 }
 
 lateinit var laiki: Laiki
