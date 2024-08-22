@@ -30,7 +30,7 @@ import io.fabric8.kubernetes.api.model.apps.DaemonSetBuilder
 
 class PrePullerDeployer : LaikiDeployer<PrePullerTarget>() {
 
-    override fun deploy(target: PrePullerTarget): Result<Unit> = runCatching {
+    override suspend fun deploy(target: PrePullerTarget): Result<Unit> = runCatching {
         if (target.getImages().isEmpty()) {
             LaikiModules.k8sClient.apps().daemonSets().inNamespace(target.metadata.namespace).withName(target.metadata.name).delete()
             return Result.success()

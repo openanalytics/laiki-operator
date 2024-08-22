@@ -30,13 +30,13 @@ import eu.openanalytics.laiki.internal.Targets
 
 class DeployerRunner(private val container: Container) {
 
-    fun run(targets: Targets) = runCatching {
+    suspend fun run(targets: Targets) = runCatching {
         for (type in container.getTargetTypes().values) {
             deploy(type, container, targets).orThrow()
         }
     }
 
-    private fun <T : LaikiTarget> deploy(type: Type<T>, container: Container, targets: Targets): Result<Unit> = runCatching {
+    private suspend fun <T : LaikiTarget> deploy(type: Type<T>, container: Container, targets: Targets): Result<Unit> = runCatching {
         val target = targets.get(type) ?: return Result.success()
         val deployer = container.getDeployer(type) ?: return Result.error("No deployer for target type '${type.name}")
         deployer.deploy(target).orThrow { "Error deploying target for type: '${type.name}': ${it.message}" }

@@ -22,6 +22,6 @@ package eu.openanalytics.laiki.api
 
 abstract class LaikiDeployer<T : LaikiTarget> {
 
-    abstract fun deploy(target: T): Result<Unit>
+    abstract suspend fun deploy(target: T): Result<Unit>
 
 }

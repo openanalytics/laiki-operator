@@ -29,7 +29,9 @@ import java.security.MessageDigest
 internal fun yamlHash(input: Any): String {
     val objectMapper = ObjectMapper(YAMLFactory())
     objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true)
-    val yaml = objectMapper.writeValueAsString(input)
+    // first convert to map, thse ordering does not happen on other types (such as the internal Laiki types)
+    val asMap = objectMapper.convertValue(input, MutableMap::class.java)
+    val yaml = objectMapper.writeValueAsString(asMap)
 
     // create SHA1 hash
     val digest = MessageDigest.getInstance("SHA-1")

@@ -31,7 +31,7 @@ import eu.openanalytics.laiki.internal.runner.WorkflowRunner
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.util.*
 
-fun main() {
+suspend fun main() {
     val logger = KotlinLogging.logger {}
     laiki = LaikiImpl()
     val container = Container()

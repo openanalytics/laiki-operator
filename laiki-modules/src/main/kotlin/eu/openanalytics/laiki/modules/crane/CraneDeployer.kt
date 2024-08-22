@@ -28,7 +28,7 @@ import io.fabric8.kubernetes.api.model.ConfigMapBuilder
 
 class CraneDeployer : LaikiDeployer<CraneTarget>() {
 
-    override fun deploy(target: CraneTarget): Result<Unit> = runCatching {
+    override suspend fun deploy(target: CraneTarget): Result<Unit> = runCatching {
         val config = target.createConfig()
         val newHash = config.hash()
 
