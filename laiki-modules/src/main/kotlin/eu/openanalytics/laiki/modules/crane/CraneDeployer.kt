@@ -23,6 +23,7 @@ package eu.openanalytics.laiki.modules.crane
 import eu.openanalytics.laiki.api.LaikiDeployer
 import eu.openanalytics.laiki.api.success
 import eu.openanalytics.laiki.modules.LaikiModules
+import eu.openanalytics.laiki.modules.forceServerSideApply
 import io.fabric8.kubernetes.api.model.ConfigMap
 import io.fabric8.kubernetes.api.model.ConfigMapBuilder
 
@@ -34,7 +35,7 @@ class CraneDeployer : LaikiDeployer<CraneTarget>() {
 
         val existingConfigMap = LaikiModules.k8sClient.configMaps().inNamespace(target.metadata.namespace).withName(target.metadata.name).get()
         if (existingConfigMap != null) {
-            val oldHash = existingConfigMap.metadata.labels["laiki-poc.openanalytics.eu/crane-configmap-hash"]
+            val oldHash = existingConfigMap.metadata.labels["laiki.openanalytics.eu/crane-configmap-hash"]
             if (oldHash == newHash) {
                 return Result.success()
             }
@@ -45,13 +46,13 @@ class CraneDeployer : LaikiDeployer<CraneTarget>() {
             .withNewMetadata()
                 .withNamespace(target.metadata.namespace)
                 .withName(target.metadata.name)
-                .withLabels<String, String>(mapOf("laiki-poc.openanalytics.eu/crane-configmap-hash" to newHash))
+                .withLabels<String, String>(mapOf("laiki.openanalytics.eu/crane-configmap-hash" to newHash))
             .endMetadata()
             .addToData("application.yml", LaikiModules.objectMapper.writeValueAsString(target.createConfig()))
             .build()
         // @formatter:on
 
-        LaikiModules.k8sClient.configMaps().resource(configMapDefinition).serverSideApply()
+        LaikiModules.k8sClient.configMaps().resource(configMapDefinition).forceServerSideApply()
 
         LaikiModules.k8sClient.apps().deployments().inNamespace(target.metadata.namespace).withName(target.metadata.name).rolling().restart()
     }

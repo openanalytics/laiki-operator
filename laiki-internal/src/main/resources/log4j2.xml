@@ -26,6 +26,22 @@
             <AppenderRef ref="Console" level="WARN"/>
             <AppenderRef ref="File" level="TRACE"/>
         </Logger>
+        <Logger name="io.fabric8.kubernetes.client.dsl.internal.AbstractWatchManager" additivity="false">
+            <AppenderRef ref="Console" level="WARN"/>
+            <AppenderRef ref="File" level="TRACE"/>
+        </Logger>
+        <Logger name="io.fabric8.kubernetes.client.dsl.internal.WatcherWebSocketListener" additivity="false">
+            <AppenderRef ref="Console" level="WARN"/>
+            <AppenderRef ref="File" level="TRACE"/>
+        </Logger>
+        <Logger name="io.fabric8.kubernetes.client.impl.BaseClient" additivity="false">
+            <AppenderRef ref="Console" level="WARN"/>
+            <AppenderRef ref="File" level="TRACE"/>
+        </Logger>
+        <Logger name="io.fabric8.kubernetes.client.utils" additivity="false">
+            <AppenderRef ref="Console" level="WARN"/>
+            <AppenderRef ref="File" level="TRACE"/>
+        </Logger>
 
         <!-- Root Logger -->
         <Root level="DEBUG">

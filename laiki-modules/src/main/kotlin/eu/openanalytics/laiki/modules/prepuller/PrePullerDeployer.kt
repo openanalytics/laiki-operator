@@ -23,6 +23,7 @@ package eu.openanalytics.laiki.modules.prepuller
 import eu.openanalytics.laiki.api.LaikiDeployer
 import eu.openanalytics.laiki.api.success
 import eu.openanalytics.laiki.modules.LaikiModules
+import eu.openanalytics.laiki.modules.forceServerSideApply
 import io.fabric8.kubernetes.api.model.ContainerBuilder
 import io.fabric8.kubernetes.api.model.IntOrString
 import io.fabric8.kubernetes.api.model.Quantity
@@ -106,7 +107,7 @@ class PrePullerDeployer : LaikiDeployer<PrePullerTarget>() {
             .build()
         // @formatter:on
 
-        LaikiModules.k8sClient.apps().daemonSets().resource(daemonset).serverSideApply()
+        LaikiModules.k8sClient.apps().daemonSets().resource(daemonset).forceServerSideApply()
     }
 
 }
