@@ -25,11 +25,11 @@ import eu.openanalytics.laiki.api.LaikiDeployer
 import eu.openanalytics.laiki.api.LaikiInternalException
 import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.modules.LaikiModules
+import eu.openanalytics.laiki.modules.support.k8s
+import io.fabric8.kubernetes.api.model.GenericKubernetesResource
 import io.fabric8.kubernetes.api.model.GenericKubernetesResourceBuilder
 import io.github.oshai.kotlinlogging.KotlinLogging
-import java.time.Instant
 import java.time.OffsetDateTime
-import java.time.ZoneOffset
 
 
 class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
@@ -53,10 +53,7 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
                 .withNewMetadata()
                     .withNamespace(target.metadata.namespace)
                     .withName(target.metadata.name)
-                    .withAnnotations<String, String>(mapOf(
-                        "laiki.openanalytics.eu/crane-configmap-hash" to hash,
-                        "laiki.openanalytics.eu/last-deployment-timestamp" to lastDeployment.timestamp.toString()
-                    ))
+                    .withAnnotations<String, String>(k8s.defaultLaikiAnnotations(lastDeployment.timestamp, hash))
                 .endMetadata()
                 .withKind("ShinyProxy")
                 .withApiVersion("openanalytics.eu/v1")
@@ -65,8 +62,7 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
             // @formatter:on
             logger.info { "Deploying ShinyProxy" }
             // intentionally not use server-side apply?
-            LaikiModules.k8sClient.genericKubernetesResources("openanalytics.eu/v1", "ShinyProxy")
-                .resource(shinyProxy).update()
+            createOrUpdate(shinyProxy)
 
             val creationTimeStamp = eventListener.awaitInstanceCreation()
             logger.info { "New instance is being started at $creationTimeStamp" }
@@ -82,6 +78,16 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
         }
     }
 
+    private fun createOrUpdate(shinyProxy: GenericKubernetesResource) {
+        val shinyProxyClient = LaikiModules.k8sClient.genericKubernetesResources("openanalytics.eu/v1", "ShinyProxy")
+        val resource = shinyProxyClient.resource(shinyProxy).get()
+        if (resource == null) {
+            shinyProxyClient.resource(shinyProxy).create()
+        } else {
+            shinyProxyClient.resource(shinyProxy).update()
+        }
+    }
+
     data class Status(val instances: List<Instance>)
     data class Instance(val hashOfSpec: String, val isLatestInstance: Boolean, val revision: Int)
 
@@ -91,7 +97,7 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
         val revision: Int,
         val timestamp: OffsetDateTime
     ) {
-        constructor() : this(false, false, 0, OffsetDateTime.now())
+        constructor() : this(false, false, 0, k8s.now())
     }
 
     private fun checkAlreadyDeployed(hash: String, spec: LaikiJsonObject, target: ShinyProxyTarget): NewDeployment {
@@ -99,9 +105,8 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
             .genericKubernetesResources("openanalytics.eu/v1", "ShinyProxy")
             .inNamespace(target.metadata.namespace)
             .withName(target.metadata.name).get() ?: return NewDeployment()
-        val labels = existingShinyProxy.metadata.annotations ?: return NewDeployment()
-        val oldHash = labels["laiki.openanalytics.eu/crane-configmap-hash"] ?: return NewDeployment()
-        val timestamp = Instant.parse(labels["laiki.openanalytics.eu/last-deployment-timestamp"] ?: return NewDeployment())
+        val oldHash = k8s.getLaikiConfigHash(existingShinyProxy) ?: return NewDeployment()
+        val timestamp = k8s.getLaikiLastDeployTimestamp(existingShinyProxy) ?: return NewDeployment()
         val status = existingShinyProxy.additionalProperties?.get("status") ?: return NewDeployment()
         val instances = try {
             LaikiModules.objectMapper.convertValue<Status>(status).instances
@@ -112,9 +117,9 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
         val deployed = oldHash == hash
         val latestRevision = instances.filter { it.hashOfSpec == hash }.maxByOrNull { it.revision }
         return if (latestRevision == null) {
-            NewDeployment(deployed, false, 0, OffsetDateTime.now())
+            NewDeployment(deployed, false, 0, k8s.now())
         } else {
-            NewDeployment(deployed, latestRevision.isLatestInstance, latestRevision.revision, timestamp.atOffset(ZoneOffset.UTC))
+            NewDeployment(deployed, latestRevision.isLatestInstance, latestRevision.revision, timestamp)
         }
     }
 

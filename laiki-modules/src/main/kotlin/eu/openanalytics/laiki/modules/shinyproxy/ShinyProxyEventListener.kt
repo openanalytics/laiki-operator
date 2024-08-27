@@ -1,21 +1,38 @@
+/*
+ * laiki-modules
+ *
+ * Copyright (C) 2024 Open Analytics
+ *
+ * ===========================================================================
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the Apache License as published by
+ * The Apache Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * Apache License for more details.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/>
+ */
 package eu.openanalytics.laiki.modules.shinyproxy
 
 import eu.openanalytics.laiki.modules.LaikiModules
+import eu.openanalytics.laiki.modules.support.k8s
 import io.fabric8.kubernetes.api.model.Event
 import io.fabric8.kubernetes.api.model.ObjectReferenceBuilder
 import io.fabric8.kubernetes.client.informers.ResourceEventHandler
 import io.fabric8.kubernetes.client.informers.SharedIndexInformer
 import kotlinx.coroutines.CompletableDeferred
-import java.time.LocalDateTime
 import java.time.OffsetDateTime
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 
-class ShinyProxyEventListener(target: ShinyProxyTarget,  private val hash: String, private val lastDeployment: ShinyProxyDeployer.NewDeployment) : AutoCloseable {
+class ShinyProxyEventListener(target: ShinyProxyTarget,  private val hash: String, lastDeployment: ShinyProxyDeployer.NewDeployment) : AutoCloseable {
 
     data class DeploymentStatus(val time: OffsetDateTime, val ready: Boolean, val failureMessage: String? = null)
 
-    private val k8sMicroTime = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'.'SSSSSSXXX")
     private val deploymentTime: OffsetDateTime = lastDeployment.timestamp
     private val newRevision: Int = lastDeployment.revision
     private val instanceCreation = CompletableDeferred<OffsetDateTime>()
@@ -48,7 +65,7 @@ class ShinyProxyEventListener(target: ShinyProxyTarget,  private val hash: Strin
 
     private inner class EventHandler : ResourceEventHandler<Event> {
         override fun onAdd(event: Event) {
-            val eventTime = LocalDateTime.parse(event.eventTime.time, k8sMicroTime).atOffset(ZoneOffset.UTC)
+            val eventTime = k8s.parseTimestamp(event.eventTime)
             if (event.metadata.labels.get("openanalytics.eu/sp-instance") ==  hash &&
                 event.metadata.labels.get("openanalytics.eu/sp-instance-revision")?.toInt() == newRevision) {
                 if (eventTime <= deploymentTime) {

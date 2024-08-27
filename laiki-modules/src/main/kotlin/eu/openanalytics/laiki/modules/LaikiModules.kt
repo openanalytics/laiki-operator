@@ -21,6 +21,7 @@
 package eu.openanalytics.laiki.modules
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
 import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import io.fabric8.kubernetes.client.KubernetesClient
 import io.fabric8.kubernetes.client.KubernetesClientBuilder
@@ -36,6 +37,6 @@ object LaikiModules {
         }
     }
 
-    val objectMapper = ObjectMapper().registerKotlinModule()
+    val objectMapper = ObjectMapper(YAMLFactory()).registerKotlinModule()
 
 }
