@@ -28,10 +28,12 @@ interface LaikiJsonObject : Map<String, Any> {
     fun getStringOrNull(key: String): String?
 
     fun getObjectOrError(key: String): LaikiJsonObject
+    fun getObjectOrNull(key: String): LaikiJsonObject?
 
     fun getListOrError(key: String): LaikiJsonList<Any>
 
     fun hash(): String
 
     fun path(): String
+
 }

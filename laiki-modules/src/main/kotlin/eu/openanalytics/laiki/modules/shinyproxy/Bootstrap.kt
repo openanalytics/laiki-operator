@@ -20,22 +20,25 @@
  */
 package eu.openanalytics.laiki.modules.shinyproxy
 
+import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.api.LaikiContainer
 import eu.openanalytics.laiki.api.LaikiModuleBootstrap
-import eu.openanalytics.laiki.api.T
+import eu.openanalytics.laiki.api.createTargetsProvider
 import eu.openanalytics.laiki.modules.LaikiModules
 
 class Bootstrap : LaikiModuleBootstrap {
 
     override fun bootstrap(laikiContainer: LaikiContainer) {
-        laikiContainer.registerResourceType("ShinyProxyApp", T(), ::ShinyProxyApp)
-        laikiContainer.registerTargetType("ShinyProxy", T(), ::ShinyProxyTarget)
+        laikiContainer.registerResourceType("ShinyProxyApp", CT(), ::ShinyProxyApp)
+        laikiContainer.registerTargetType("ShinyProxy", CT(), ::ShinyProxyTarget)
 
-        laikiContainer.registerWorkflow(T(), T(), ShinyProxyAppWorkflow())
-        laikiContainer.registerWorkflow(T(), T(), CraneReportToShinyAppWorkflow())
+        laikiContainer.registerWorkflow(CT(), CT(), ShinyProxyAppWorkflow())
+        laikiContainer.registerWorkflow(CT(), CT(),
+            CraneReportToShinyAppWorkflow(laikiContainer.createTargetsProvider())
+        )
 
-        laikiContainer.registerDeployer(T(), ShinyProxyDeployer())
-        laikiContainer.registerPreProcessor(T(), TagsToParametersPreProcessor())
+        laikiContainer.registerDeployer(CT(), ShinyProxyDeployer())
+        laikiContainer.registerPreProcessor(CT(), TagsToParametersPreProcessor())
     }
 
     override fun close() {

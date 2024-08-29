@@ -22,12 +22,12 @@ package eu.openanalytics.laiki.modules.aws
 
 import eu.openanalytics.laiki.api.LaikiContainer
 import eu.openanalytics.laiki.api.LaikiModuleBootstrap
-import eu.openanalytics.laiki.api.T
+import eu.openanalytics.laiki.api.CT
 
 class Bootstrap : LaikiModuleBootstrap {
 
     override fun bootstrap(laikiContainer: LaikiContainer) {
-        laikiContainer.registerPreProcessor(T(), GetMostRecentTagFromEcr())
+        laikiContainer.registerPreProcessor(CT(), GetMostRecentTagFromEcr())
     }
 
     override fun name() = "AWS"

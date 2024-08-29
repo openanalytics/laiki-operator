@@ -61,6 +61,14 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
         throw LaikiValidationException("Required property '${path}/$key' should be an object")
     }
 
+    override fun getObjectOrNull(key: String): LaikiJsonObject? {
+        val n = get(key) ?: return null
+        if (n is LaikiJsonObject) {
+            return n
+        }
+        throw LaikiValidationException("Optional property '${path}/$key' should be an object")
+    }
+
     override fun getListOrError(key: String): LaikiJsonList<Any> {
         val list = get(key) ?: throw LaikiValidationException("Required property '${path}/$key' not defined")
         if (list is LaikiJsonList<*>) {

@@ -38,11 +38,9 @@ import eu.openanalytics.laiki.internal.json.LaikiMutableJsonObjectImpl
 import eu.openanalytics.laiki.internal.runner.DeployerRunner
 import eu.openanalytics.laiki.internal.runner.PreProcessorRunner
 import eu.openanalytics.laiki.internal.runner.WorkflowRunner
-import io.github.oshai.kotlinlogging.KotlinLogging
 import java.util.*
 
 class LaikiImpl : Laiki {
-
 
     override fun createJsonObject(data: Map<String, Any>): LaikiJsonObject {
         return LaikiJsonObjectImpl(data, "runtime")
@@ -61,8 +59,6 @@ class LaikiImpl : Laiki {
     }
 
     override suspend fun run() {
-        val logger = KotlinLogging.logger {}
-
         laiki.output.stage("Stage 1: bootstrapping modules")
         val moduleBootstraps = ServiceLoader.load(LaikiModuleBootstrap::class.java)
             .stream().map { it.get() }.toList()
@@ -88,13 +84,13 @@ class LaikiImpl : Laiki {
             parser.parse().orThrow()
 
             laiki.output.stage("Stage 3: executing pre-processors")
-            val resources = preProcessorRunner.run(parser.resources).getOrThrow()
+            val resources = preProcessorRunner.run(container.resources).getOrThrow()
 
             laiki.output.stage("Stage 4: executing workflows")
-            workflowRunner.run(resources, parser.targets).orThrow()
+            workflowRunner.run(resources, container.targets).orThrow()
 
             laiki.output.stage("Stage 5: deploying resources")
-            deployRunner.run(parser.targets).orThrow()
+            deployRunner.run(container.targets).orThrow()
         } catch (e: LaikiValidationException) {
             laiki.output.fatal("Error with input: ${e.message}")
         } catch (e: LaikiInternalException) {

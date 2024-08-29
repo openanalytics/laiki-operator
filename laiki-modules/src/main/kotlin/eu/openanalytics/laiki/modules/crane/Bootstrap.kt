@@ -22,17 +22,17 @@ package eu.openanalytics.laiki.modules.crane
 
 import eu.openanalytics.laiki.api.LaikiContainer
 import eu.openanalytics.laiki.api.LaikiModuleBootstrap
-import eu.openanalytics.laiki.api.T
+import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.modules.LaikiModules
 
 class Bootstrap : LaikiModuleBootstrap {
 
     override fun bootstrap(laikiContainer: LaikiContainer) {
-        laikiContainer.registerResourceType("CraneReport", T(), ::CraneReport)
-        laikiContainer.registerTargetType("Crane", T(), ::CraneTarget)
+        laikiContainer.registerResourceType("CraneReport", CT(), ::CraneReport)
+        laikiContainer.registerTargetType("Crane", CT(), ::CraneTarget)
 
-        laikiContainer.registerWorkflow(T(), T(), CraneReportWorkflow())
-        laikiContainer.registerDeployer(T(), CraneDeployer())
+        laikiContainer.registerWorkflow(CT(), CT(), CraneReportWorkflow())
+        laikiContainer.registerDeployer(CT(), CraneDeployer())
     }
 
     override fun close() {

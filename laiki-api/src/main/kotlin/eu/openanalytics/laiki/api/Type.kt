@@ -22,6 +22,7 @@ package eu.openanalytics.laiki.api
 
 data class Type<T>(val name: String)
 
-inline fun <reified T> T(): Type<T> {
+// short for CreateType
+inline fun <reified T> CT(): Type<T> {
     return Type(T::class.java.name)
 }

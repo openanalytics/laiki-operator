@@ -22,15 +22,15 @@ package eu.openanalytics.laiki.modules.prepuller
 
 import eu.openanalytics.laiki.api.LaikiContainer
 import eu.openanalytics.laiki.api.LaikiModuleBootstrap
-import eu.openanalytics.laiki.api.T
+import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.modules.LaikiModules
 
 class Bootstrap : LaikiModuleBootstrap {
 
     override fun bootstrap(laikiContainer: LaikiContainer) {
-        laikiContainer.registerWorkflow(T(), T(), ShinyProxyAppToPrePullerWorkflow())
-        laikiContainer.registerTargetType("PrePuller", T(), ::PrePullerTarget)
-        laikiContainer.registerDeployer(T(), PrePullerDeployer())
+        laikiContainer.registerWorkflow(CT(), CT(), ShinyProxyAppToPrePullerWorkflow())
+        laikiContainer.registerTargetType("PrePuller", CT(), ::PrePullerTarget)
+        laikiContainer.registerDeployer(CT(), PrePullerDeployer())
     }
 
     override fun close() {

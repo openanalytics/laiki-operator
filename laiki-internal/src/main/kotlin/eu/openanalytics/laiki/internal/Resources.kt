@@ -24,12 +24,12 @@ import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.Type
 import eu.openanalytics.laiki.api.error
 
-class Resources(container: Container) {
+class Resources() {
 
     private val resources = hashMapOf<Type<out LaikiResource>, ArrayList<LaikiResource>>()
 
-    init {
-        for (type in container.getResourceTypes()) {
+    fun init(resourceTypes: Map<String, Type<out LaikiResource>>) {
+        for (type in resourceTypes) {
             resources[type.value] = arrayListOf()
         }
     }

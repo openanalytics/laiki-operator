@@ -30,7 +30,8 @@ import eu.openanalytics.laiki.internal.Resources
 class PreProcessorRunner(private val container: Container) {
 
     fun run(resources: Resources): Result<Resources> = runCatching {
-        val result = Resources(container)
+        val result = Resources()
+        result.init(container.getResourceTypes())
         for (resourceType in container.getResourceTypes().values) {
             val preProcessedResources = runPreProcessor(resourceType, resources).getOrThrow()
             result.addAll(resourceType, preProcessedResources).orThrow()

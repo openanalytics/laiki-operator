@@ -50,9 +50,6 @@ class Parser(private val container: Container) {
 
     private val objectMapper = ObjectMapper(YAMLFactory())
 
-    val resources = Resources(container)
-    val targets = Targets()
-
     init {
         objectMapper.registerKotlinModule()
         objectMapper.setPropertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
@@ -60,6 +57,7 @@ class Parser(private val container: Container) {
         module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
         module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
         objectMapper.registerModule(module)
+        container.resources.init(container.getResourceTypes())
     }
 
     fun parse() = runCatching {
@@ -104,7 +102,7 @@ class Parser(private val container: Container) {
         val metadata = LaikiResourceMetadata(type, resourceType, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, file.path)
         val spec = LaikiSpec(dto.laikiSpec)
         val resource = createResource(type, spec, metadata)
-        return resources.add(type, resource)
+        return container.resources.add(type, resource)
     }
 
     private fun <T : LaikiResource> createResource(type: Type<T>, spec: LaikiSpec, metadata: LaikiResourceMetadata): LaikiResource {
@@ -125,7 +123,7 @@ class Parser(private val container: Container) {
         if (dto.laikiMetadata.targetNamespace != null) {
             return Result.validationError("a target should not specify 'laiki-metadata.target-namespace")
         }
-        targets.add(type, target)
+        container.targets.add(type, target)
         return Result.success()
     }
 

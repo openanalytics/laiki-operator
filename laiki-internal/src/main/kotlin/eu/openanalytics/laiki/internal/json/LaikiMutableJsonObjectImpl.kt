@@ -22,6 +22,7 @@ package eu.openanalytics.laiki.internal.json
 
 import eu.openanalytics.laiki.api.LaikiInternalException
 import eu.openanalytics.laiki.api.LaikiJsonList
+import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.api.LaikiMutableJsonList
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
 import eu.openanalytics.laiki.api.LaikiValidationException
@@ -42,6 +43,14 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
 
     override fun getObjectOrError(key: String): LaikiMutableJsonObject {
         val n = get(key) ?: throw LaikiValidationException("Required property '$path/$key' not defined")
+        if (n is LaikiMutableJsonObject) {
+            return n
+        }
+        throw LaikiValidationException("Required property '${path}/$key' should be a string")
+    }
+
+    override fun getObjectOrNull(key: String): LaikiJsonObject? {
+        val n = get(key) ?: return null
         if (n is LaikiMutableJsonObject) {
             return n
         }

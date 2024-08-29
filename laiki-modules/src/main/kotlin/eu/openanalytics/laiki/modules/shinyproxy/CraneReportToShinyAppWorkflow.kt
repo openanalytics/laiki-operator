@@ -21,19 +21,22 @@
 package eu.openanalytics.laiki.modules.shinyproxy
 
 import eu.openanalytics.laiki.api.LaikiTargets
+import eu.openanalytics.laiki.api.LaikiTargetsProvider
 import eu.openanalytics.laiki.api.LaikiValidationException
 import eu.openanalytics.laiki.api.LaikiWorkflow
 import eu.openanalytics.laiki.modules.crane.CraneReport
+import eu.openanalytics.laiki.modules.crane.CraneTarget
 
-class CraneReportToShinyAppWorkflow() : LaikiWorkflow<CraneReport, ShinyProxyTarget>("CraneReportToShinyAppWorkflow") {
+class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTargetsProvider<CraneTarget>) : LaikiWorkflow<CraneReport, ShinyProxyTarget>("CraneReportToShinyAppWorkflow") {
 
     override fun process(resource: CraneReport, targets: LaikiTargets<ShinyProxyTarget>) = runCatching {
         val result = resource.spec.getSpec().toMutable()
 
-        val target = targets.getMatchingTarget(resource)
+        val shinyProxyTarget = targets.getMatchingTarget(resource)
+        val craneTarget = craneTargetsProvider.getTargets()?.getMatchingTarget(resource) ?: throw LaikiValidationException("No Crane target found")
 
         val id = "report-${resource.repository}-${resource.name}"
-        if (target.hasApp(id)) {
+        if (shinyProxyTarget.hasApp(id)) {
             throw LaikiValidationException("A report with name '${resource.name}' already exists in repository '${resource.repository}'")
         }
 
@@ -43,9 +46,10 @@ class CraneReportToShinyAppWorkflow() : LaikiWorkflow<CraneReport, ShinyProxyTar
             throw LaikiValidationException("Cannot use 'external-url' property for a CraneReport")
         }
 
-        result.add("external-url", "/reports/${resource.repository}/${resource.name}")
+        val url = craneTarget.getUrlToReport(resource)
+        result.add("external-url", url)
 
-        target.addShinyProxyApp(result, resource)
+        shinyProxyTarget.addShinyProxyApp(result, resource)
     }
 
 }

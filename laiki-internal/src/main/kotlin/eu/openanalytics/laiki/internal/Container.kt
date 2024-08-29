@@ -26,6 +26,7 @@ import eu.openanalytics.laiki.api.LaikiInternalException
 import eu.openanalytics.laiki.api.LaikiPreProcessor
 import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.LaikiTarget
+import eu.openanalytics.laiki.api.LaikiTargetsProvider
 import eu.openanalytics.laiki.api.LaikiWorkflow
 import eu.openanalytics.laiki.api.ResourceFactory
 import eu.openanalytics.laiki.api.TargetFactory
@@ -42,6 +43,9 @@ class Container : LaikiContainer {
     private val workflows: HashMap<Pair<Type<out LaikiResource>, Type<out LaikiTarget>>, ArrayList<LaikiWorkflow<out LaikiResource, out LaikiTarget>>> = hashMapOf()
     private val preProcessors: HashMap<Type<out LaikiResource>, ArrayList<LaikiPreProcessor<out LaikiResource>>> = hashMapOf()
     private val deployers: HashMap<Type<out LaikiTarget>, LaikiDeployer<out LaikiTarget>> = hashMapOf()
+
+    val resources = Resources()
+    val targets = Targets()
 
     /**
      * Public API
@@ -80,6 +84,10 @@ class Container : LaikiContainer {
             preProcessors[type] = arrayListOf()
         }
         preProcessors[type]!!.add(preProcessor)
+    }
+
+    override fun <T : LaikiTarget> createTargetsProvider(type: Type<T>): LaikiTargetsProvider<T> {
+        return LaikiTargetsProviderImpl(targets, type)
     }
 
     /**

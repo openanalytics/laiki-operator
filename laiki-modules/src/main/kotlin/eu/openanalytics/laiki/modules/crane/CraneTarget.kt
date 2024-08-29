@@ -50,6 +50,19 @@ class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(
         repo.add(report)
     }
 
+    fun getUrlToReport(craneReport: CraneReport): String {
+        // TODO support base-url?
+        val contextPath = baseConfig.getObjectOrNull("server")?.getObjectOrNull("servlet")?.getStringOrNull("context-path")
+
+        val url = if (contextPath != null) {
+            "$contextPath/"
+        } else {
+            "/"
+        }
+
+        return url + craneReport.repository + "/" + craneReport.name
+    }
+
     fun createConfig(): LaikiJsonObject {
         val result = baseConfig.toMutable()
         val repositoriesJson = result.getObjectOrError("app").getListOrError("repositories").assertType<LaikiMutableJsonObject>("object")
