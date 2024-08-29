@@ -20,16 +20,19 @@
  */
 package eu.openanalytics.laiki.modules.prepuller
 
+import eu.openanalytics.laiki.api.LaikiTargets
 import eu.openanalytics.laiki.api.LaikiWorkflow
 import eu.openanalytics.laiki.api.success
 import eu.openanalytics.laiki.modules.shinyproxy.ShinyProxyApp
 
 class ShinyProxyAppToPrePullerWorkflow : LaikiWorkflow<ShinyProxyApp, PrePullerTarget>("ShinyProxyAppToPrePullerWorkflow") {
 
-    override fun process(resource: ShinyProxyApp, target: PrePullerTarget): Result<Unit> = runCatching {
+    override fun process(resource: ShinyProxyApp, targets: LaikiTargets<PrePullerTarget>): Result<Unit> = runCatching {
         val laikiSpec = resource.spec.getSpec()
         val image = laikiSpec.getStringOrNull("container-image") ?: return Result.success()
         if (!image.contains("#{")) {
+            // assume there is only one pre puller target
+            val target = targets.iterator().next()
             target.addImage(image)
         }
     }

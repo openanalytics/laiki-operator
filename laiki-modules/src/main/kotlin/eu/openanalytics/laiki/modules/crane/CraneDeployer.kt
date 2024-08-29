@@ -40,7 +40,7 @@ class CraneDeployer : LaikiDeployer<CraneTarget>() {
         val newHash = config.hash()
 
         if (checkAlreadyDeployed(newHash, target)) {
-            laiki.output.info(target, "is already deployed and ready")
+            laiki.output.info(target, "already deployed and ready")
             return Result.success()
         }
 

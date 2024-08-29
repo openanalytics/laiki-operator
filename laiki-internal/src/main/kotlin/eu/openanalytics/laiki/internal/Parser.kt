@@ -51,7 +51,7 @@ class Parser(private val container: Container) {
     private val objectMapper = ObjectMapper(YAMLFactory())
 
     val resources = Resources(container)
-    val targets = Targets(container)
+    val targets = Targets()
 
     init {
         objectMapper.registerKotlinModule()
@@ -101,7 +101,7 @@ class Parser(private val container: Container) {
     private fun parseResource(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
         val resourceType = dto.laikiMetadata.resourceType ?: return Result.error("ResourceType cannot be null")
         val type = container.getResourceType(resourceType) ?: return Result.validationError("Unknown resource-type: '${resourceType}'")
-        val metadata = LaikiResourceMetadata(type, resourceType, file.path)
+        val metadata = LaikiResourceMetadata(type, resourceType, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, file.path)
         val spec = LaikiSpec(dto.laikiSpec)
         val resource = createResource(type, spec, metadata)
         return resources.add(type, resource)
@@ -119,6 +119,12 @@ class Parser(private val container: Container) {
         val namespace = dto.laikiMetadata.namespace ?: return Result.validationError("Property 'laiki-metadata.namespace' missing")
         val metadata = LaikiTargetMetadata(type, dto.laikiMetadata.targetType, file.path, name, namespace)
         val target = createTarget(type, container, LaikiSpec(dto.laikiSpec), metadata)
+        if (dto.laikiMetadata.targetName != null) {
+            return Result.validationError("a target should not specify 'laiki-metadata.target-name")
+        }
+        if (dto.laikiMetadata.targetNamespace != null) {
+            return Result.validationError("a target should not specify 'laiki-metadata.target-namespace")
+        }
         targets.add(type, target)
         return Result.success()
     }

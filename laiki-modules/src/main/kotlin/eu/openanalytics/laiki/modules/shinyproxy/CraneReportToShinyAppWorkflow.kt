@@ -20,14 +20,17 @@
  */
 package eu.openanalytics.laiki.modules.shinyproxy
 
+import eu.openanalytics.laiki.api.LaikiTargets
 import eu.openanalytics.laiki.api.LaikiValidationException
 import eu.openanalytics.laiki.api.LaikiWorkflow
 import eu.openanalytics.laiki.modules.crane.CraneReport
 
 class CraneReportToShinyAppWorkflow() : LaikiWorkflow<CraneReport, ShinyProxyTarget>("CraneReportToShinyAppWorkflow") {
 
-    override fun process(resource: CraneReport, target: ShinyProxyTarget) = runCatching {
+    override fun process(resource: CraneReport, targets: LaikiTargets<ShinyProxyTarget>) = runCatching {
         val result = resource.spec.getSpec().toMutable()
+
+        val target = targets.getMatchingTarget(resource)
 
         val id = "report-${resource.repository}-${resource.name}"
         if (target.hasApp(id)) {

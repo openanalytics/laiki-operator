@@ -28,21 +28,19 @@ import eu.openanalytics.laiki.api.orThrow
 import eu.openanalytics.laiki.internal.Container
 import eu.openanalytics.laiki.internal.Resources
 import eu.openanalytics.laiki.internal.Targets
-import io.github.oshai.kotlinlogging.KotlinLogging
 
 class WorkflowRunner(private val container: Container) {
-
-    private val logger = KotlinLogging.logger {}
 
     fun run(resources: Resources, targets: Targets) = runCatching {
         for (resourceType in container.getResourceTypes()) {
             for (targetType in container.getTargetTypes()) {
-                runWorkflow(resourceType.value, targetType.value, container, resources, targets).orThrow()
+                runWorkflow(resourceType.value, targetType.key, targetType.value, container, resources, targets).orThrow()
             }
         }
     }
 
     private fun <R : LaikiResource, T : LaikiTarget> runWorkflow(resourceType: Type<R>,
+                                                                 targetTypeName: String,
                                                                  targetType: Type<T>,
                                                                  container: Container,
                                                                  resources: Resources,
@@ -50,13 +48,13 @@ class WorkflowRunner(private val container: Container) {
 
         for (workflow in container.getWorkflows(resourceType, targetType)) {
             val resourcesForType = resources.get(resourceType)
-            val target = targets.get(targetType)
-            if (target == null) {
-                laiki.output.warn("No target found for target type '${targetType}', ignoring workflow '${workflow.name}'")
+            val laikiTargets = targets.get(targetType)
+            if (laikiTargets == null) {
+                laiki.output.warn("No targets found for target type '${targetTypeName}', ignoring workflow '${workflow.name}'")
                 continue
             }
             for (resource in resourcesForType) {
-                workflow.process(resource, target).orThrow { "Error processing resource: '${resource.metadata.src}' using workflow: '${workflow.name}', error: ${it.message}" }
+                workflow.process(resource, laikiTargets).orThrow { "Error processing resource: '${resource.metadata.src}' using workflow: '${workflow.name}', error: ${it.message}" }
             }
         }
     }

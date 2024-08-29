@@ -29,11 +29,11 @@ import java.time.format.DateTimeFormatter
 class LaikiOutputImpl : LaikiOutput {
 
     override fun info(target: LaikiTarget, message: String) = synchronized(this) {
-        write("\t\t[Target type: '${target.metadata.targetType}']: $message")
+        write(" ".repeat(9) + "[Target type: '${target.metadata.targetType}', namespace: '${target.metadata.namespace}', name: '${target.metadata.name}']: $message")
     }
 
     override fun info(message: String) = synchronized(this) {
-        write("\t\t$message")
+        write(" ".repeat(9) + message)
     }
 
     override fun stage(message: String) = synchronized(this) {
@@ -43,24 +43,24 @@ class LaikiOutputImpl : LaikiOutput {
 
     override fun fatal(message: String) = synchronized(this) {
         emptyLine()
-        write("Fatal: $message")
+        write(" ".repeat(9) + "Fatal: $message")
     }
 
     override fun fatal(cause: Throwable, message: String) = synchronized(this) {
         emptyLine()
-        write("Fatal: $message")
+        write(" ".repeat(9) + "Fatal: $message")
         cause.printStackTrace(System.out)
     }
 
     override fun warn(message: String) {
         emptyLine()
-        write("Warn: $message")
+        write(" ".repeat(9) + "Warn: $message")
         emptyLine()
     }
 
     private fun write(message: String) {
         val formatter = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
-        println("${LocalTime.now().format(formatter)}  $message")
+        println("${LocalTime.now().format(formatter)} $message")
     }
 
     private fun emptyLine() = println()

@@ -22,6 +22,6 @@ package eu.openanalytics.laiki.api
 
 abstract class LaikiWorkflow<R : LaikiResource, T : LaikiTarget>(val name: String) {
 
-    abstract fun process(resource: R, target: T): Result<Unit>
+    abstract fun process(resource: R, targets: LaikiTargets<T>): Result<Unit>
 
 }

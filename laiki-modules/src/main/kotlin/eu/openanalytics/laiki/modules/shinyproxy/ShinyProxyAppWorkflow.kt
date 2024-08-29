@@ -20,13 +20,14 @@
  */
 package eu.openanalytics.laiki.modules.shinyproxy
 
+import eu.openanalytics.laiki.api.LaikiTargets
 import eu.openanalytics.laiki.api.LaikiWorkflow
 
 class ShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, ShinyProxyTarget>("ShinyProxyAppWorkflow") {
 
-    override fun process(resource: ShinyProxyApp, target: ShinyProxyTarget) = runCatching {
+    override fun process(resource: ShinyProxyApp, target: LaikiTargets<ShinyProxyTarget>) = runCatching {
         val spec = resource.spec.getSpec()
-        target.addShinyProxyApp(spec, resource)
+        target.getMatchingTarget(resource).addShinyProxyApp(spec, resource)
     }
 
 }

@@ -21,23 +21,27 @@
 package eu.openanalytics.laiki.internal
 
 import eu.openanalytics.laiki.api.LaikiTarget
-import eu.openanalytics.laiki.api.LaikiValidationException
+import eu.openanalytics.laiki.api.LaikiTargets
 import eu.openanalytics.laiki.api.Type
 
-class Targets(container: Container) {
+class Targets {
 
-    private val targets = hashMapOf<Type<out LaikiTarget>, LaikiTarget>()
+    private val targets = hashMapOf<Type<out LaikiTarget>, LaikiTargetsImpl<out LaikiTarget>>()
 
-    fun add(type: Type<out LaikiTarget>, target: LaikiTarget) {
-        if (targets.containsKey(type)) {
-            throw LaikiValidationException("Target of type '${type.name}' already exists")
+    @Suppress("UNCHECKED_CAST")
+    fun <T: LaikiTarget> add(type: Type<out LaikiTarget>, target: T) {
+        var t = targets[type] as LaikiTargetsImpl<T>?
+        if (t == null) {
+            t = LaikiTargetsImpl(target.metadata.targetType)
+            targets[type] = t
         }
-        targets[type] = target
+        t.add(target)
     }
 
     @Suppress("UNCHECKED_CAST")
-    fun <T : LaikiTarget> get(targetType: Type<T>): T? {
-        return targets[targetType] as T?
+    fun <T : LaikiTarget> get(targetType: Type<T>): LaikiTargets<T>? {
+        val t = targets[targetType] ?: return null
+        return t as LaikiTargets<T>?
     }
 
 }

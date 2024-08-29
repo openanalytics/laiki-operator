@@ -20,14 +20,15 @@
  */
 package eu.openanalytics.laiki.modules.crane
 
+import eu.openanalytics.laiki.api.LaikiTargets
 import eu.openanalytics.laiki.api.LaikiWorkflow
 
 
 class CraneReportWorkflow : LaikiWorkflow<CraneReport, CraneTarget>("CraneReportWorkflow") {
 
-    override fun process(resource: CraneReport, target: CraneTarget) = runCatching {
+    override fun process(resource: CraneReport, targets: LaikiTargets<CraneTarget>) = runCatching {
         val spec = resource.spec.getSpec()
-        target.addReport(resource.repository, spec)
+        targets.getMatchingTarget(resource).addReport(resource.repository, spec)
     }
 
 }
