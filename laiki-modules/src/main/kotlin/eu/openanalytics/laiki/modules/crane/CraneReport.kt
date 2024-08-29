@@ -31,7 +31,7 @@ class CraneReport(spec: LaikiSpec, metadata: LaikiResourceMetadata) : LaikiResou
     val repository: String
 
     init {
-        val s = spec.getSpec() ?: throw LaikiValidationException("Missing spec")
+        val s = spec.getSpec()
         name = s.getStringOrError("name")
         repository = s.getStringOrError("repository")
     }

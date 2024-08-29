@@ -23,6 +23,7 @@ package eu.openanalytics.laiki.internal.runner
 import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.LaikiTarget
 import eu.openanalytics.laiki.api.Type
+import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.api.orThrow
 import eu.openanalytics.laiki.internal.Container
 import eu.openanalytics.laiki.internal.Resources
@@ -51,7 +52,7 @@ class WorkflowRunner(private val container: Container) {
             val resourcesForType = resources.get(resourceType)
             val target = targets.get(targetType)
             if (target == null) {
-                logger.warn { "No target found for target type '${targetType}', ignoring workflow '${workflow.name}'" }
+                laiki.output.warn("No target found for target type '${targetType}', ignoring workflow '${workflow.name}'")
                 continue
             }
             for (resource in resourcesForType) {

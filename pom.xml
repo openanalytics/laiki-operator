@@ -72,6 +72,7 @@
                                 <exclude>LICENSE</exclude>
                                 <exclude>LICENSE_HEADER</exclude>
                                 <exclude>Dockerfile</exclude>
+                                <exclude>Jenkinsfile</exclude>
                                 <exclude>README.md</exclude>
                                 <exclude>.gitignore</exclude>
                                 <exclude>input/***</exclude>

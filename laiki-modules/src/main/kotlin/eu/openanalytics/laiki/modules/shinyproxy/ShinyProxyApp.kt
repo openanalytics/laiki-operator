@@ -30,7 +30,7 @@ class ShinyProxyApp(spec: LaikiSpec, metadata: LaikiResourceMetadata) : LaikiRes
     private val id: String
 
     init {
-        val s = spec.getSpec() ?: throw LaikiValidationException("Missing spec")
+        val s = spec.getSpec()
         id = s.getStringOrError("id")
     }
 

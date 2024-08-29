@@ -38,7 +38,7 @@ class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTa
     private val shinyProxyIds = hashMapOf<String, String>() // id to source
 
     init {
-        val s = spec.getSpec() ?: throw LaikiValidationException("Missing spec")
+        val s = spec.getSpec()
         baseConfig = s.getObjectOrError("base-config")
         if (baseConfig.getObjectOrError("proxy")["specs"] != null) {
             throw LaikiValidationException("Property 'base-config.proxy.specs' should not be defined")

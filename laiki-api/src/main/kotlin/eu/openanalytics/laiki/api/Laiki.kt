@@ -32,6 +32,8 @@ interface Laiki {
 
     suspend fun run()
 
+    val output: LaikiOutput
+
 }
 
 lateinit var laiki: Laiki

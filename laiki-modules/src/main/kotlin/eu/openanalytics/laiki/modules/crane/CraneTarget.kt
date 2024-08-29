@@ -34,7 +34,7 @@ class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(
     private val baseConfig: LaikiJsonObject
 
     init {
-        val s = spec.getSpec() ?: throw LaikiValidationException("Missing spec")
+        val s = spec.getSpec()
         baseConfig = s.getObjectOrError("base-config")
         val app = baseConfig.getObjectOrError("app")
         repositories = app.getListOrError("repositories").assertType<LaikiJsonObject>("object").associate {

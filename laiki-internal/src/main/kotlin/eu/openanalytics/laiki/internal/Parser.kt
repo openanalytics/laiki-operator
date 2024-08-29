@@ -41,7 +41,6 @@ import eu.openanalytics.laiki.api.validationError
 import eu.openanalytics.laiki.internal.dto.LaikiResourceDto
 import eu.openanalytics.laiki.internal.json.LaikiJsonListDeserializer
 import eu.openanalytics.laiki.internal.json.LaikiJsonObjectDeserializer
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.commons.io.FileUtils
 import org.apache.commons.io.filefilter.DirectoryFileFilter
 import org.apache.commons.io.filefilter.RegexFileFilter
@@ -50,7 +49,6 @@ import java.io.File
 class Parser(private val container: Container) {
 
     private val objectMapper = ObjectMapper(YAMLFactory())
-    private val logger = KotlinLogging.logger {}
 
     val resources = Resources(container)
     val targets = Targets(container)
@@ -71,7 +69,7 @@ class Parser(private val container: Container) {
         for (file in files) {
             val dto = readFile(file).getOrThrow()
             if (dto.laikiMetadata.resourceType != null) {
-                parseResource(dto, file).orThrow { "Error parsing file: '${file.path}' as resource of type: '${dto.laikiMetadata.resourceType}: ${it.message}" }
+                parseResource(dto, file).orThrow { "Error parsing file: '${file.path}' as resource of type: '${dto.laikiMetadata.resourceType}': ${it.message}" }
             } else if (dto.laikiMetadata.targetType != null) {
                 parseTarget(dto, file).orThrow { "Error parsing file: '${file.path}' as target of type: '${dto.laikiMetadata.targetType}': ${it.message}" }
             }
@@ -82,25 +80,25 @@ class Parser(private val container: Container) {
         val dto = try {
             objectMapper.readValue(file, LaikiResourceDto::class.java)
         } catch (e: UnrecognizedPropertyException) {
-            return Result.error("Error parsing file: '${file.path}', found unrecognized property: ${e.propertyName}")
+            return Result.validationError("Error parsing file: '${file.path}', found unrecognized property: ${e.propertyName}")
         } catch (e: MissingKotlinParameterException) {
-            return Result.error("Error parsing file: '${file.path}', required property '${e.path.last().fieldName}' missing")
+            return Result.validationError("Error parsing file: '${file.path}', required property '${e.path.last().fieldName}' missing")
         } catch (e: MismatchedInputException) {
-            return Result.error("Error parsing file: '${file.path}', invalid input")
+            return Result.validationError("Error parsing file: '${file.path}', invalid input")
         }
 
         if (dto.laikiMetadata.resourceType != null && dto.laikiMetadata.targetType != null) {
-            return Result.error("Error parsing file: '${file.path}', both target-type and resource-type provided!")
+            return Result.validationError("Error parsing file: '${file.path}', both target-type and resource-type provided!")
         }
 
         if (dto.laikiMetadata.resourceType == null && dto.laikiMetadata.targetType == null) {
-            return Result.error("Error parsing file: '${file.path}', no target-type or resource-type provided!")
+            return Result.validationError("Error parsing file: '${file.path}', no target-type or resource-type provided!")
         }
 
         return Result.success(dto)
     }
 
-    private fun parseResource(dto: LaikiResourceDto, file: File): Result<Unit> {
+    private fun parseResource(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
         val resourceType = dto.laikiMetadata.resourceType ?: return Result.error("ResourceType cannot be null")
         val type = container.getResourceType(resourceType) ?: return Result.validationError("Unknown resource-type: '${resourceType}'")
         val metadata = LaikiResourceMetadata(type, resourceType, file.path)
@@ -114,7 +112,7 @@ class Parser(private val container: Container) {
         return factory(spec, metadata)
     }
 
-    private fun parseTarget(dto: LaikiResourceDto, file: File): Result<Unit> {
+    private fun parseTarget(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
         val targetType = dto.laikiMetadata.targetType ?: return Result.error("TargetType cannot be null")
         val type = container.getTargetType(targetType) ?: return Result.error("Unknown target-type: '${targetType}'")
         val name = dto.laikiMetadata.name ?: return Result.validationError("Property 'laiki-metadata.name' missing")

@@ -24,17 +24,15 @@ import com.fasterxml.jackson.module.kotlin.convertValue
 import eu.openanalytics.laiki.api.LaikiDeployer
 import eu.openanalytics.laiki.api.LaikiInternalException
 import eu.openanalytics.laiki.api.LaikiJsonObject
+import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.modules.LaikiModules
 import eu.openanalytics.laiki.modules.support.k8s
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
 import io.fabric8.kubernetes.api.model.GenericKubernetesResourceBuilder
-import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.OffsetDateTime
 
 
 class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
-
-    private val logger = KotlinLogging.logger {}
 
     override suspend fun deploy(target: ShinyProxyTarget): Result<Unit> = runCatching {
         val spec = target.createConfig()
@@ -42,7 +40,7 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
 
         val lastDeployment = checkAlreadyDeployed(hash, spec, target)
         if (lastDeployment.deployed && lastDeployment.ready) {
-            logger.info { "ShinyProxy is already deployed and ready" }
+            laiki.output.info(target, "already deployed and ready")
             return Result.success(Unit)
         }
 
@@ -60,18 +58,16 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
                 .addToAdditionalProperties("spec", spec)
                 .build()
             // @formatter:on
-            logger.info { "Deploying ShinyProxy" }
-            // intentionally not use server-side apply?
             createOrUpdate(shinyProxy)
 
             val creationTimeStamp = eventListener.awaitInstanceCreation()
-            logger.info { "New instance is being started at $creationTimeStamp" }
+            laiki.output.info(target, "starting new instance at $creationTimeStamp")
 
             val deploymentStatus = eventListener.awaitDeployCompleted()
             if (deploymentStatus.ready) {
-                logger.info { "New instance ready at ${deploymentStatus.time}" }
+                laiki.output.info(target, "new instance ready at ${deploymentStatus.time}")
             } else {
-                logger.info { "New instance failed to start at  ${deploymentStatus.time}, message: ${deploymentStatus.failureMessage}" }
+                laiki.output.info(target, "new instance failed to start at  ${deploymentStatus.time}, message: ${deploymentStatus.failureMessage}")
             }
         } finally {
             eventListener.close()

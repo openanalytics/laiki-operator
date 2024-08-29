@@ -24,7 +24,7 @@ class LaikiSpec(private val spec: LaikiJsonObject?) {
 
     fun getSpec(): LaikiJsonObject {
         if (spec == null) {
-            throw LaikiInternalException("Tried to get spec but it's null")
+            throw LaikiValidationException("this object requires a non-empty spec")
         }
         return spec
     }

@@ -20,19 +20,19 @@
  */
 package eu.openanalytics.laiki.api
 
-inline fun <T> Result.Companion.error(message: String): Result<T> {
+fun <T> Result.Companion.error(message: String): Result<T> {
     return failure(LaikiInternalException(message))
 }
 
-inline fun <T> Result.Companion.validationError(message: String): Result<T> {
+fun <T> Result.Companion.validationError(message: String): Result<T> {
     return failure(LaikiValidationException(message))
 }
 
-inline fun Result.Companion.success(): Result<Unit> {
+fun Result.Companion.success(): Result<Unit> {
     return success(Unit)
 }
 
-inline fun <T> Result<T>.orThrow() {
+fun <T> Result<T>.orThrow() {
     if (isFailure) {
         val e = exceptionOrNull() ?: throw LaikiInternalException("Unknown error")
         throw e

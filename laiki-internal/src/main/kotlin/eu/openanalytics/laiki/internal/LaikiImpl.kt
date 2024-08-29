@@ -27,6 +27,7 @@ import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.api.LaikiModuleBootstrap
 import eu.openanalytics.laiki.api.LaikiMutableJsonList
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
+import eu.openanalytics.laiki.api.LaikiOutput
 import eu.openanalytics.laiki.api.LaikiValidationException
 import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.api.orThrow
@@ -39,10 +40,9 @@ import eu.openanalytics.laiki.internal.runner.PreProcessorRunner
 import eu.openanalytics.laiki.internal.runner.WorkflowRunner
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.util.*
-import kotlin.collections.ArrayList
-import kotlin.collections.HashMap
 
 class LaikiImpl : Laiki {
+
 
     override fun createJsonObject(data: Map<String, Any>): LaikiJsonObject {
         return LaikiJsonObjectImpl(data, "runtime")
@@ -62,51 +62,53 @@ class LaikiImpl : Laiki {
 
     override suspend fun run() {
         val logger = KotlinLogging.logger {}
-        val container = Container()
 
-        logger.info { "Stage 1: bootstrapping modules" }
+        laiki.output.stage("Stage 1: bootstrapping modules")
         val moduleBootstraps = ServiceLoader.load(LaikiModuleBootstrap::class.java)
             .stream().map { it.get() }.toList()
 
-        if (moduleBootstraps.isEmpty()) {
-            logger.error { "No modules found" }
-            return
-        }
-
-        for (b in moduleBootstraps) {
-            logger.info { "Bootstrapping module '${b.name()}'" }
-            b.bootstrap(container)
-        }
-
-        val parser = Parser(container)
-        val preProcessorRunner = PreProcessorRunner(container)
-        val workflowRunner = WorkflowRunner(container)
-        val deployRunner = DeployerRunner(container)
-
         try {
-            logger.info { "Stage 2: collecting and parsing input" }
+            val container = Container()
+
+            if (moduleBootstraps.isEmpty()) {
+                laiki.output.fatal("No modules found")
+                return
+            }
+
+            for (b in moduleBootstraps) {
+                laiki.output.info("Bootstrapping module '${b.name()}'")
+                b.bootstrap(container)
+            }
+
+            val parser = Parser(container)
+            val preProcessorRunner = PreProcessorRunner(container)
+            val workflowRunner = WorkflowRunner(container)
+            val deployRunner = DeployerRunner(container)
+            laiki.output.stage("Stage 2: collecting and parsing input")
             parser.parse().orThrow()
 
-            logger.info { "Stage 3: executing pre-processors" }
+            laiki.output.stage("Stage 3: executing pre-processors")
             val resources = preProcessorRunner.run(parser.resources).getOrThrow()
 
-            logger.info { "Stage 4: executing workflows" }
+            laiki.output.stage("Stage 4: executing workflows")
             workflowRunner.run(resources, parser.targets).orThrow()
 
-            logger.info { "Stage 5: deploying resources" }
+            laiki.output.stage("Stage 5: deploying resources")
             deployRunner.run(parser.targets).orThrow()
         } catch (e: LaikiValidationException) {
-            logger.error { "Error with input: ${e.message}" }
+            laiki.output.fatal("Error with input: ${e.message}")
         } catch (e: LaikiInternalException) {
-            logger.error(e) { "An internal error occurred in Laiki: ${e.message}" }
+            laiki.output.fatal(e, "An internal error occurred in Laiki: ${e.message}")
         } catch (e: Throwable) {
-            logger.error(e) { "Something went wrong in Laiki: ${e.message}" }
+            laiki.output.fatal(e, "Something went wrong in Laiki: ${e.message}")
         } finally {
-            logger.info { "Stage 6: closing modules" }
+            laiki.output.stage("Stage 6: shutting down")
             for (b in moduleBootstraps) {
                 b.close()
             }
         }
     }
+
+    override val output: LaikiOutput = LaikiOutputImpl()
 
 }
