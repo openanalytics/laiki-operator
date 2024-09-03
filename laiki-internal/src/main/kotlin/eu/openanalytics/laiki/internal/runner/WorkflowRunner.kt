@@ -54,7 +54,7 @@ class WorkflowRunner(private val container: Container) {
                 continue
             }
             for (resource in resourcesForType) {
-                workflow.process(resource, laikiTargets).orThrow { "Error processing resource: '${resource.metadata.src}' using workflow: '${workflow.name}', error: ${it.message}" }
+                workflow.process(resource, laikiTargets).orThrow { "Error processing resource defined at: '${resource.metadata.src.location()}' using workflow: '${workflow.name}', error: ${it.message}" }
             }
         }
     }

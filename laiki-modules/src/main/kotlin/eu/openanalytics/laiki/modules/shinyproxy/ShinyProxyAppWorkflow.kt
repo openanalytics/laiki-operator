@@ -27,7 +27,7 @@ class ShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, ShinyProxyTarget>("Sh
 
     override fun process(resource: ShinyProxyApp, target: LaikiTargets<ShinyProxyTarget>) = runCatching {
         val spec = resource.spec.getSpec()
-        target.getMatchingTarget(resource).addShinyProxyApp(spec, resource)
+        target.getMatchingTarget(resource).addShinyProxyApp(spec, resource.metadata.src.copy(workflow = name))
     }
 
 }

@@ -33,7 +33,7 @@ class ShinyProxyAppToPrePullerWorkflow : LaikiWorkflow<ShinyProxyApp, PrePullerT
         if (!image.contains("#{")) {
             // assume there is only one pre puller target
             val target = targets.iterator().next()
-            target.addImage(image)
+            target.addImage(image, resource.metadata.src.copy(workflow = name))
         }
     }
 

@@ -22,11 +22,13 @@ package eu.openanalytics.laiki.modules.crane
 
 import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
+import eu.openanalytics.laiki.api.LaikiSource
 import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.LaikiTarget
 import eu.openanalytics.laiki.api.LaikiTargetMetadata
 import eu.openanalytics.laiki.api.LaikiValidationException
 import eu.openanalytics.laiki.api.assertType
+import eu.openanalytics.laiki.api.laiki
 
 class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 
@@ -42,11 +44,12 @@ class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(
         }
     }
 
-    fun addReport(repository: String, report: LaikiJsonObject) {
+    fun addReport(repository: String, report: LaikiJsonObject, src: LaikiSource) {
         val repo = repositories[repository] ?: throw LaikiValidationException("No repository '$repository' defined in Crane")
         if (repo.any { it.getStringOrError("name").equals(report.getStringOrError("name"), true) }) {
             throw LaikiValidationException("A report with name '${report.getStringOrError("name")}' already exists in repository '$repository'")
         }
+        laiki.output.addResource(report.getStringOrError("name"), "CraneReport", metadata, src)
         repo.add(report)
     }
 

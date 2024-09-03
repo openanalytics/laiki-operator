@@ -89,6 +89,7 @@ class LaikiImpl : Laiki {
             laiki.output.stage("Stage 4: executing workflows")
             workflowRunner.run(resources, container.targets).orThrow()
 
+            outputImpl.printResources()
             laiki.output.stage("Stage 5: deploying resources")
             deployRunner.run(container.targets).orThrow()
         } catch (e: LaikiValidationException) {
@@ -105,6 +106,7 @@ class LaikiImpl : Laiki {
         }
     }
 
-    override val output: LaikiOutput = LaikiOutputImpl()
+    val outputImpl = LaikiOutputImpl()
+    override val output: LaikiOutput = outputImpl
 
 }

@@ -49,7 +49,7 @@ class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTarge
         val url = craneTarget.getUrlToReport(resource)
         result.add("external-url", url)
 
-        shinyProxyTarget.addShinyProxyApp(result, resource)
+        shinyProxyTarget.addShinyProxyApp(result, resource.metadata.src.copy(workflow = name))
     }
 
 }

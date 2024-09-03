@@ -28,7 +28,7 @@ class CraneReportWorkflow : LaikiWorkflow<CraneReport, CraneTarget>("CraneReport
 
     override fun process(resource: CraneReport, targets: LaikiTargets<CraneTarget>) = runCatching {
         val spec = resource.spec.getSpec()
-        targets.getMatchingTarget(resource).addReport(resource.repository, spec)
+        targets.getMatchingTarget(resource).addReport(resource.repository, spec, resource.metadata.src.copy(workflow = name))
     }
 
 }

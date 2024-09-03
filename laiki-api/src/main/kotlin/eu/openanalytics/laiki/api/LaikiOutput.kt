@@ -34,4 +34,6 @@ interface LaikiOutput {
 
     fun warn(message: String)
 
+    fun addResource(resourceNameOrId: String, resourceType: String, metadata: LaikiTargetMetadata, src: LaikiSource)
+
 }

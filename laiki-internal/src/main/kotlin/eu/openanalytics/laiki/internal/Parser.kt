@@ -30,6 +30,7 @@ import com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException
 import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.LaikiResourceMetadata
+import eu.openanalytics.laiki.api.LaikiSource
 import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.LaikiTarget
 import eu.openanalytics.laiki.api.LaikiTargetMetadata
@@ -99,7 +100,7 @@ class Parser(private val container: Container) {
     private fun parseResource(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
         val resourceType = dto.laikiMetadata.resourceType ?: return Result.error("ResourceType cannot be null")
         val type = container.getResourceType(resourceType) ?: return Result.validationError("Unknown resource-type: '${resourceType}'")
-        val metadata = LaikiResourceMetadata(type, resourceType, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, file.path)
+        val metadata = LaikiResourceMetadata(type, resourceType, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, LaikiSource(file = file.path, resourceType = resourceType))
         val spec = LaikiSpec(dto.laikiSpec)
         val resource = createResource(type, spec, metadata)
         return container.resources.add(type, resource)

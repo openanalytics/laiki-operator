@@ -23,6 +23,7 @@ package eu.openanalytics.laiki.modules.shinyproxy
 import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
 import eu.openanalytics.laiki.api.LaikiResource
+import eu.openanalytics.laiki.api.LaikiSource
 import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.LaikiTarget
 import eu.openanalytics.laiki.api.LaikiTargetMetadata
@@ -35,7 +36,7 @@ class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTa
     private val additionalPatches: String?
     private val baseConfig: LaikiJsonObject
     private val shinyProxyApps = arrayListOf<LaikiJsonObject>()
-    private val shinyProxyIds = hashMapOf<String, String>() // id to source
+    private val shinyProxyIds = hashMapOf<String, LaikiSource>() // id to source
 
     init {
         val s = spec.getSpec()
@@ -50,11 +51,11 @@ class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTa
         return shinyProxyIds[id] != null
     }
 
-    fun addShinyProxyApp(app: LaikiJsonObject, src: LaikiResource) {
+    fun addShinyProxyApp(app: LaikiJsonObject, src: LaikiSource) {
         val id = app.getStringOrError("id")
         val conflicting = shinyProxyIds[id]
         if (conflicting != null) {
-            throw LaikiValidationException("ShinyProxyApp with id '$id' already exists, defined at '$conflicting.'")
+            throw LaikiValidationException("ShinyProxyApp with id '$id' already exists, defined at '$conflicting'")
         }
 
         val res = app.toMutable()
@@ -63,8 +64,9 @@ class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTa
             res.getOrCreateList("kubernetes-authorized-pod-patches").assertType<LaikiMutableJsonObject>("object").add(p)
         }
 
+        laiki.output.addResource(app.getStringOrError("id"), "ShinyProxyApp", metadata, src)
         shinyProxyApps.add(res)
-        shinyProxyIds[id] = "${src.metadata.resourceType} in file ${src.metadata.src}"
+        shinyProxyIds[id] = src
     }
 
     fun createConfig(): LaikiMutableJsonObject {

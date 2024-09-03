@@ -20,9 +20,11 @@
  */
 package eu.openanalytics.laiki.modules.prepuller
 
+import eu.openanalytics.laiki.api.LaikiSource
 import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.LaikiTarget
 import eu.openanalytics.laiki.api.LaikiTargetMetadata
+import eu.openanalytics.laiki.api.laiki
 
 class PrePullerTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 
@@ -32,13 +34,14 @@ class PrePullerTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTar
         return images
     }
 
-    fun addImage(image: String) {
+    fun addImage(image: String, src: LaikiSource) {
         val fullImage = if (!image.contains(":")) {
             "$image:latest"
         } else {
             image
         }
 
+        laiki.output.addResource(image, "Image", metadata, src)
         images.add(fullImage)
     }
 

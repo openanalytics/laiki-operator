@@ -21,7 +21,9 @@
 package eu.openanalytics.laiki.internal
 
 import eu.openanalytics.laiki.api.LaikiOutput
+import eu.openanalytics.laiki.api.LaikiSource
 import eu.openanalytics.laiki.api.LaikiTarget
+import eu.openanalytics.laiki.api.LaikiTargetMetadata
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -56,6 +58,26 @@ class LaikiOutputImpl : LaikiOutput {
         emptyLine()
         write(" ".repeat(9) + "Warn: $message")
         emptyLine()
+    }
+
+    data class ResourceInfo(val resourceNameOrId: String, val resourceType: String, val targetMetadata: LaikiTargetMetadata, val src: LaikiSource)
+
+    val resources = arrayListOf<ResourceInfo>()
+
+    override fun addResource(resourceNameOrId: String, resourceType: String, metadata: LaikiTargetMetadata, src: LaikiSource) {
+        resources.add(ResourceInfo(resourceNameOrId, resourceType, metadata, src))
+    }
+
+    fun printResources() {
+        val table = Table(listOf("Resource Type", "Id", "Target Type", "Target Namespace", "Target Name", "Location", "Workflow"), "Resource Type")
+        for (resource in resources) {
+            table.addRow(listOf(resource.resourceType, resource.resourceNameOrId, resource.targetMetadata.targetType, resource.targetMetadata.namespace, resource.targetMetadata.name, resource.src.location(), resource.src.workflow ?: ""))
+        }
+        synchronized(this) {
+            println()
+            println("${" ".repeat(22)}Workflows generated ${resources.size} resources:")
+            println(table.render().lines().joinToString("\n") { " ".repeat(22) + it })
+        }
     }
 
     private fun write(message: String) {
