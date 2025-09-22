@@ -76,6 +76,7 @@ class LaikiOutputImpl : LaikiOutput {
         synchronized(this) {
             println()
             println("${" ".repeat(22)}Workflows generated ${resources.size} resources:")
+            println()
             println(table.render().lines().joinToString("\n") { " ".repeat(22) + it })
         }
     }

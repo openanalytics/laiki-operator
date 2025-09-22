@@ -17,7 +17,11 @@ class Table(private val header: List<String>, private val groupBy: String) {
     fun render(): String {
         val groupByIndex = header.indexOf(groupBy)
         val groupedRows = rows.sortedBy { it[groupByIndex] }
-        val sizes = header.indices.map { i -> max(header[i].length, rows.maxOf { it[i].length }) }
+        val sizes = if (rows.isEmpty()) {
+            header.indices.map { i -> header[i].length }
+        } else {
+            header.indices.map { i -> max(header[i].length, rows.maxOf { it[i].length }) }
+        }
 
         return buildString {
             appendLine(header.zip(sizes).map { (column, size) -> column.padEnd(size) }.joinToString("|", "|", "|") { " $it " })
