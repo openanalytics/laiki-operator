@@ -29,7 +29,7 @@ import io.fabric8.kubernetes.client.informers.SharedIndexInformer
 import kotlinx.coroutines.CompletableDeferred
 import java.time.OffsetDateTime
 
-class ShinyProxyEventListener(target: ShinyProxyTarget,  private val hash: String, lastDeployment: ShinyProxyDeployer.NewDeployment) : AutoCloseable {
+class ShinyProxyEventListener(target: ShinyProxyTarget, private val hash: String, lastDeployment: ShinyProxyDeployer.NewDeployment) : AutoCloseable {
 
     data class DeploymentStatus(val time: OffsetDateTime, val ready: Boolean, val failureMessage: String? = null)
 
@@ -66,7 +66,7 @@ class ShinyProxyEventListener(target: ShinyProxyTarget,  private val hash: Strin
     private inner class EventHandler : ResourceEventHandler<Event> {
         override fun onAdd(event: Event) {
             val eventTime = k8s.parseTimestamp(event.eventTime)
-            if (event.metadata.labels.get("openanalytics.eu/sp-instance") ==  hash &&
+            if (event.metadata.labels.get("openanalytics.eu/sp-instance") == hash &&
                 event.metadata.labels.get("openanalytics.eu/sp-instance-revision")?.toInt() == newRevision) {
                 if (eventTime <= deploymentTime) {
                     // this is a new deployment of this config -> events must be newer than startTime

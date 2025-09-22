@@ -25,7 +25,7 @@ import eu.openanalytics.laiki.api.LaikiTargets
 import eu.openanalytics.laiki.api.LaikiTargetsProvider
 import eu.openanalytics.laiki.api.Type
 
-class LaikiTargetsProviderImpl<T: LaikiTarget>(private val targets: Targets, private val type: Type<T>) : LaikiTargetsProvider<T> {
+class LaikiTargetsProviderImpl<T : LaikiTarget>(private val targets: Targets, private val type: Type<T>) : LaikiTargetsProvider<T> {
 
     override fun getTargets(): LaikiTargets<T>? {
         return targets.get(type)

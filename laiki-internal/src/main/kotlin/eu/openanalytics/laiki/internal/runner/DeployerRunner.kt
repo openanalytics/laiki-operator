@@ -37,7 +37,7 @@ class DeployerRunner(private val container: Container) {
     }
 
     private suspend fun <T : LaikiTarget> deploy(type: Type<T>, container: Container, targets: Targets): Result<Unit> = runCatching {
-        val laikiTargets= targets.get(type) ?: return Result.success()
+        val laikiTargets = targets.get(type) ?: return Result.success()
         val deployer = container.getDeployer(type) ?: return Result.error("No deployer for target type '${type.name}")
         for (target in laikiTargets) {
             deployer.deploy(target).orThrow { "Error deploying target for type: '${type.name}': ${it.message}" }

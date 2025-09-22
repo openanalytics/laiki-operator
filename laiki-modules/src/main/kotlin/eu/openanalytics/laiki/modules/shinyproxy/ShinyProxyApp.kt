@@ -23,7 +23,6 @@ package eu.openanalytics.laiki.modules.shinyproxy
 import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.LaikiResourceMetadata
 import eu.openanalytics.laiki.api.LaikiSpec
-import eu.openanalytics.laiki.api.LaikiValidationException
 
 class ShinyProxyApp(spec: LaikiSpec, metadata: LaikiResourceMetadata) : LaikiResource(metadata, spec) {
 

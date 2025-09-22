@@ -22,7 +22,6 @@ package eu.openanalytics.laiki.modules.shinyproxy
 
 import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
-import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.LaikiSource
 import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.LaikiTarget

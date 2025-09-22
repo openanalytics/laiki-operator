@@ -20,7 +20,7 @@
  */
 package eu.openanalytics.laiki.api
 
-interface LaikiTargetsProvider<T: LaikiTarget> {
+interface LaikiTargetsProvider<T : LaikiTarget> {
 
     fun getTargets(): LaikiTargets<T>?
 

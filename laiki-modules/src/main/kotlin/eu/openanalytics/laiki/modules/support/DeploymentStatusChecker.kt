@@ -27,7 +27,7 @@ import java.time.OffsetDateTime
 
 class DeploymentStatusChecker {
 
-    data class Status(val ready: Boolean, val failed: Boolean, val failureMessage: String?=null)
+    data class Status(val ready: Boolean, val failed: Boolean, val failureMessage: String? = null)
 
     private val replicasetStatusChecker = ReplicasetStatusChecker()
 

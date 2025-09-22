@@ -20,9 +20,9 @@
  */
 package eu.openanalytics.laiki.modules.crane
 
+import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.api.LaikiContainer
 import eu.openanalytics.laiki.api.LaikiModuleBootstrap
-import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.modules.LaikiModules
 
 class Bootstrap : LaikiModuleBootstrap {

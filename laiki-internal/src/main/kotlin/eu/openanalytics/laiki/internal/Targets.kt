@@ -29,7 +29,7 @@ class Targets {
     private val targets = hashMapOf<Type<out LaikiTarget>, LaikiTargetsImpl<out LaikiTarget>>()
 
     @Suppress("UNCHECKED_CAST")
-    fun <T: LaikiTarget> add(type: Type<out LaikiTarget>, target: T) {
+    fun <T : LaikiTarget> add(type: Type<out LaikiTarget>, target: T) {
         var t = targets[type] as LaikiTargetsImpl<T>?
         if (t == null) {
             t = LaikiTargetsImpl(target.metadata.targetType)
