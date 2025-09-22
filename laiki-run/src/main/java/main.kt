@@ -1,7 +1,7 @@
 /*
  * laiki-run
  *
- * Copyright (C) 2024 Open Analytics
+ * Copyright (C) 2024-2025 Open Analytics
  *
  * ===========================================================================
  *

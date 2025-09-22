@@ -1,6 +1,6 @@
 ${project.name}
 
-Copyright (C) ${project.inceptionYear} Open Analytics
+Copyright (C) ${project.inceptionYear}-${year} Open Analytics
 
 ===========================================================================
 
