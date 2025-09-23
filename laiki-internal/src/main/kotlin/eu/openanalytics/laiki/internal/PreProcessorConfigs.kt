@@ -37,7 +37,7 @@ class PreProcessorConfigs {
         }
         t.add(laikiPreProcessorConfig)
     }
-    
+
     @Suppress("UNCHECKED_CAST")
     fun <T: LaikiPreProcessor<out LaikiResource>> getMatchingPreProcessorConfigs(type: Type<out LaikiPreProcessor<out LaikiResource>>, resource: LaikiResource): List<LaikiPreProcessorConfig<T>> {
         val result = arrayListOf<LaikiPreProcessorConfig<T>>()
