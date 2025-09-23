@@ -37,41 +37,12 @@ class LaikiTargetsImpl<T : LaikiTarget>(private val targetType: String) : LaikiT
             // this should not happen
             throw LaikiInternalException("No targets defined")
         }
-        if (resource.metadata.targetName == null && resource.metadata.targetNamespace == null) {
-            if (targets.size > 1) {
-                val targetStr = targets.joinToString(", ") { "'${it.metadata.namespace}/${it.metadata.name}'" }
-                throw LaikiValidationException("Found multiple targets of type '${targetType}', but resource does not specify 'laiki-metadata.target-namespace' or 'laiki-metadata.target-name' (available targets: $targetStr) ")
-            } else {
-                return targets.first()
-            }
-        } else if (resource.metadata.targetName == null) {
-            val targetsInNamespace = targets.filter { it.metadata.namespace == resource.metadata.targetNamespace }
-            if (targetsInNamespace.size > 1) {
-                val targetStr = targetsInNamespace.joinToString(", ") { "'${it.metadata.name}'" }
-                throw LaikiValidationException("Found multiple targets of type '${targetType}', but resource does not specify 'laiki-metadata.target-name' (available targets in namespace '${resource.metadata.targetNamespace}': $targetStr) ")
-            } else if (targetsInNamespace.isEmpty()) {
-                throw LaikiValidationException("No target of type '${targetType}' in namespace '${resource.metadata.targetNamespace}' found (with any name)")
-            } else {
-                return targetsInNamespace.first()
-            }
-        } else if (resource.metadata.targetNamespace == null) {
-            val targetsWithName = targets.filter { it.metadata.name == resource.metadata.targetName }
-            if (targetsWithName.size > 1) {
-                val namespacesStr = targetsWithName.joinToString(", ") { "'${it.metadata.namespace}'" }
-                throw LaikiValidationException("Found multiple targets of type '${targetType}', but resource does not specify 'laiki-metadata.target-namespace' (name '${resource.metadata.targetName}' is available in namespaces $namespacesStr) ")
-            } else if (targetsWithName.isEmpty()) {
-                throw LaikiValidationException("No target of type '${targetType}' with name '${resource.metadata.targetName}' found (in any namespace)")
-            } else {
-                return targetsWithName.first()
-            }
-        } else {
-            val target = targets.firstOrNull { it.metadata.namespace == resource.metadata.targetNamespace && it.metadata.name == resource.metadata.targetName }
-            if (target == null) {
-                val targetStr = targets.joinToString(", ") { "'${it.metadata.namespace}/${it.metadata.name}'" }
-                throw LaikiValidationException("No target of type '${targetType}' with name '${resource.metadata.targetName}' in namespace '${resource.metadata.targetNamespace}' found (available targets: $targetStr)")
-            }
-            return target
+        val target = targets.firstOrNull { it.metadata.namespace == resource.metadata.targetNamespace && it.metadata.name == resource.metadata.targetName }
+        if (target == null) {
+            val targetStr = targets.joinToString(", ") { "'${it.metadata.namespace}/${it.metadata.name}'" }
+            throw LaikiValidationException("No target of type '${targetType}' with name '${resource.metadata.targetName}' in namespace '${resource.metadata.targetNamespace}' found (available targets: $targetStr)")
         }
+        return target
     }
 
     override fun iterator(): Iterator<T> = targets.iterator()

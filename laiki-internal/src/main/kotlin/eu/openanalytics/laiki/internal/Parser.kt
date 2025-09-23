@@ -100,6 +100,12 @@ class Parser(private val container: Container) {
     private fun parseResource(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
         val resourceType = dto.laikiMetadata.resourceType ?: return Result.error("ResourceType cannot be null")
         val type = container.getResourceType(resourceType) ?: return Result.validationError("Unknown resource-type: '${resourceType}'")
+        if (dto.laikiMetadata.targetName == null) {
+            return Result.validationError("a resource must specify 'laiki-metadata.target-name")
+        }
+        if (dto.laikiMetadata.targetNamespace == null) {
+            return Result.validationError("a resource must specify 'laiki-metadata.target-namespace")
+        }
         val metadata = LaikiResourceMetadata(type, resourceType, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, LaikiSource(file = file.path, resourceType = resourceType))
         val spec = LaikiSpec(dto.laikiSpec)
         val resource = createResource(type, spec, metadata)
