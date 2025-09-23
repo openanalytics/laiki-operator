@@ -20,14 +20,17 @@
  */
 package eu.openanalytics.laiki.modules.aws
 
+import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.api.LaikiPreProcessor
+import eu.openanalytics.laiki.api.LaikiPreProcessorConfig
+import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.validationError
 import eu.openanalytics.laiki.modules.shinyproxy.ShinyProxyApp
 
-class GetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>("GetMostRecentTagFromEcr") {
+class GetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>(CT(), "GetMostRecentTagFromEcr") {
 
-    override fun process(resource: ShinyProxyApp): Result<ShinyProxyApp> {
+    override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> {
         val spec = resource.spec.getSpec()
         if (!spec.containsKey("container-image-most-recent-tag-from-ecr")) {
             return Result.success(resource)

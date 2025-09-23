@@ -20,4 +20,4 @@
  */
 package eu.openanalytics.laiki.api
 
-data class LaikiResourceMetadata(val type: Type<out LaikiResource>, val resourceType: String, val targetName: String?, val targetNamespace: String?, val src: LaikiSource)
+data class LaikiResourceMetadata(val type: Type<out LaikiResource>, val resourceType: String, val targetName: String, val targetNamespace: String, val src: LaikiSource)

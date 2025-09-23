@@ -22,6 +22,7 @@ package eu.openanalytics.laiki.internal.dto
 
 internal data class LaikiMetadataDto(val resourceType: String?,
                                      val targetType: String?,
+                                     val preProcessorName: String?,
                                      val name: String?,
                                      val namespace: String?,
                                      val targetName: String?,

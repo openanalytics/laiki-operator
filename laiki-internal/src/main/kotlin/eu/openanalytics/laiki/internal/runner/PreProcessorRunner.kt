@@ -46,7 +46,8 @@ class PreProcessorRunner(private val container: Container) {
         return Result.success(resourcesForType.map {
             var result = it
             for (preProcessor in preProcessors) {
-                result = preProcessor.process(result).getOrThrow { e -> "Error pre-processing resource: '${it.metadata.src}' using pre-processor '${preProcessor.name}', error: ${e.message}" }
+                val preProcessorConfigs = container.getPreProcessorConfigs(preProcessor.type, it)
+                result = preProcessor.process(result, preProcessorConfigs).getOrThrow { e -> "Error pre-processing resource: '${it.metadata.src}' using pre-processor '${preProcessor.name}', error: ${e.message}" }
             }
             result
         })

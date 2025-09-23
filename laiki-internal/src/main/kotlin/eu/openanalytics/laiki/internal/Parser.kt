@@ -28,6 +28,9 @@ import com.fasterxml.jackson.databind.module.SimpleModule
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
 import com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException
 import com.fasterxml.jackson.module.kotlin.registerKotlinModule
+import eu.openanalytics.laiki.api.LaikiPreProcessor
+import eu.openanalytics.laiki.api.LaikiPreProcessorConfig
+import eu.openanalytics.laiki.api.LaikiPreProcessorConfigMetadata
 import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.LaikiResourceMetadata
 import eu.openanalytics.laiki.api.LaikiSource
@@ -71,6 +74,8 @@ class Parser(private val container: Container) {
                 parseResource(dto, file).orThrow { "Error parsing file: '${file.path}' as resource of type: '${dto.laikiMetadata.resourceType}': ${it.message}" }
             } else if (dto.laikiMetadata.targetType != null) {
                 parseTarget(dto, file).orThrow { "Error parsing file: '${file.path}' as target of type: '${dto.laikiMetadata.targetType}': ${it.message}" }
+            } else if (dto.laikiMetadata.preProcessorName != null) {
+                parsePreProcessorConfig(dto, file).orThrow { "Error parsing file: '${file.path}' as config of preprocessor: '${dto.laikiMetadata.preProcessorName}': ${it.message}" }
             }
         }
     }
@@ -86,12 +91,13 @@ class Parser(private val container: Container) {
             return Result.validationError("Error parsing file: '${file.path}', invalid input")
         }
 
-        if (dto.laikiMetadata.resourceType != null && dto.laikiMetadata.targetType != null) {
-            return Result.validationError("Error parsing file: '${file.path}', both target-type and resource-type provided!")
+        val count = listOf(dto.laikiMetadata.resourceType, dto.laikiMetadata.targetType, dto.laikiMetadata.preProcessorName).count { it != null }
+        if (count > 1) {
+            return Result.validationError("Error parsing file: '${file.path}', only one of 'target-type' 'resource-type', or 'pre-processor-name' is allowed!")
         }
 
-        if (dto.laikiMetadata.resourceType == null && dto.laikiMetadata.targetType == null) {
-            return Result.validationError("Error parsing file: '${file.path}', no target-type or resource-type provided!")
+        if (count == 0) {
+            return Result.validationError("Error parsing file: '${file.path}', no 'target-type', 'resource-type' or 'pre-processor-name' provided!")
         }
 
         return Result.success(dto)
@@ -138,5 +144,27 @@ class Parser(private val container: Container) {
         val factory = container.getTargetFactory(type)
         return factory(spec, metadata)
     }
+
+    private fun parsePreProcessorConfig(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
+        val preProcessorName = dto.laikiMetadata.preProcessorName ?: return Result.error("PreProcessorNamecannot be null")
+        val preProcessor = container.getPreProcessor(preProcessorName) ?: return Result.validationError("Unknown pre-processor-name: '${preProcessorName}'")
+        if (dto.laikiMetadata.namespace != null) {
+            return Result.validationError("a pre-process-config should not specify 'laiki-metadata.namespace'")
+        }
+        if (dto.laikiMetadata.name == null) {
+            return Result.validationError("a pre-process-config must specify 'laiki-metadata.name'")
+        }
+        // TODO pass something to LaikiSource?
+        val metadata = LaikiPreProcessorConfigMetadata(preProcessor.type, dto.laikiMetadata.name, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, LaikiSource(file = file.path))
+        val spec = LaikiSpec(dto.laikiSpec)
+        val preProcessorConfig = createPreProcessorConfig(preProcessor.type, spec, metadata)
+        container.preProcessorConfigs.add(preProcessor.type, preProcessorConfig)
+        return Result.success()
+    }
+
+    private fun <T : LaikiPreProcessor<out LaikiResource>> createPreProcessorConfig(type: Type<T>, spec: LaikiSpec, metadata: LaikiPreProcessorConfigMetadata): LaikiPreProcessorConfig<T> {
+        return LaikiPreProcessorConfig<T>(metadata, spec)
+    }
+
 
 }

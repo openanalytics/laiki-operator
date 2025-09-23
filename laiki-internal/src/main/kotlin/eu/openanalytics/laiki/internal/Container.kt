@@ -24,6 +24,7 @@ import eu.openanalytics.laiki.api.LaikiContainer
 import eu.openanalytics.laiki.api.LaikiDeployer
 import eu.openanalytics.laiki.api.LaikiInternalException
 import eu.openanalytics.laiki.api.LaikiPreProcessor
+import eu.openanalytics.laiki.api.LaikiPreProcessorConfig
 import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.LaikiTarget
 import eu.openanalytics.laiki.api.LaikiTargetsProvider
@@ -46,6 +47,7 @@ class Container : LaikiContainer {
 
     val resources = Resources()
     val targets = Targets()
+    val preProcessorConfigs = PreProcessorConfigs()
 
     /**
      * Public API
@@ -80,6 +82,9 @@ class Container : LaikiContainer {
     }
 
     override fun <R : LaikiResource> registerPreProcessor(type: Type<R>, preProcessor: LaikiPreProcessor<R>) {
+        if (preProcessors.values.any { it.any { it.name == preProcessor.name } }) {
+            throw LaikiInternalException("Duplicate pre-processor (based on name): '${preProcessor.name}'")
+        }
         if (!preProcessors.containsKey(type)) {
             preProcessors[type] = arrayListOf()
         }
@@ -153,6 +158,14 @@ class Container : LaikiContainer {
             return preProcessors[type] as List<LaikiPreProcessor<R>>
         }
         return listOf()
+    }
+
+    fun getPreProcessor(name: String): LaikiPreProcessor<out LaikiResource>? {
+        return preProcessors.values.firstNotNullOfOrNull { it.firstOrNull { it.name == name } }
+    }
+
+    fun <P : LaikiPreProcessor<out LaikiResource>> getPreProcessorConfigs(preProcessorType: Type<P>, resource: LaikiResource): List<LaikiPreProcessorConfig<P>> {
+        return preProcessorConfigs.getMatchingPreProcessorConfigs(preProcessorType, resource)
     }
 
 }

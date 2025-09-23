@@ -20,8 +20,8 @@
  */
 package eu.openanalytics.laiki.api
 
-abstract class LaikiPreProcessor<R : LaikiResource>(val name: String) {
+abstract class LaikiPreProcessor<R : LaikiResource>(val type: Type<out LaikiPreProcessor<out LaikiResource>>, val name: String) {
 
-    abstract fun process(resource: R): Result<R>
+    abstract fun process(resource: R, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<R>
 
 }

@@ -21,17 +21,20 @@
 package eu.openanalytics.laiki.modules.shinyproxy
 
 import com.fasterxml.jackson.databind.JsonNode
+import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
 import eu.openanalytics.laiki.api.LaikiPreProcessor
+import eu.openanalytics.laiki.api.LaikiPreProcessorConfig
+import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.assertType
 import eu.openanalytics.laiki.api.error
 import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.modules.LaikiModules
 
-class TagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyApp>("TagsToParametersPreProcessor") {
+class TagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT(), "TagsToParametersPreProcessor") {
 
-    override fun process(resource: ShinyProxyApp): Result<ShinyProxyApp> = runCatching {
+    override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> = runCatching {
         val result = resource.spec.getSpec().toMutable()
         if (!result.containsKey("container-tags")) {
             return Result.success(resource)
