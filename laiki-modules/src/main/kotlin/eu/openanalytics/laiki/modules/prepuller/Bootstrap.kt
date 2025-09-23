@@ -24,6 +24,9 @@ import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.api.LaikiContainer
 import eu.openanalytics.laiki.api.LaikiModuleBootstrap
 import eu.openanalytics.laiki.modules.LaikiModules
+import eu.openanalytics.laiki.modules.prepuller.deployer.PrePullerDeployer
+import eu.openanalytics.laiki.modules.prepuller.targets.PrePullerTarget
+import eu.openanalytics.laiki.modules.prepuller.workflows.ShinyProxyAppToPrePullerWorkflow
 
 class Bootstrap : LaikiModuleBootstrap {
 

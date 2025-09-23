@@ -18,16 +18,31 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/>
  */
-package eu.openanalytics.laiki.modules.shinyproxy
+package eu.openanalytics.laiki.modules.prepuller.targets
 
-import eu.openanalytics.laiki.api.LaikiTargets
-import eu.openanalytics.laiki.api.LaikiWorkflow
+import eu.openanalytics.laiki.api.LaikiSource
+import eu.openanalytics.laiki.api.LaikiSpec
+import eu.openanalytics.laiki.api.LaikiTarget
+import eu.openanalytics.laiki.api.LaikiTargetMetadata
+import eu.openanalytics.laiki.api.laiki
 
-class ShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, ShinyProxyTarget>("ShinyProxyAppWorkflow") {
+class PrePullerTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 
-    override fun process(resource: ShinyProxyApp, targets: LaikiTargets<ShinyProxyTarget>) = runCatching {
-        val spec = resource.spec.getSpec()
-        targets.getMatchingTarget(resource).addShinyProxyApp(spec, resource.metadata.src.copy(workflow = name))
+    private val images = hashSetOf<String>()
+
+    fun getImages(): Set<String> {
+        return images
+    }
+
+    fun addImage(image: String, src: LaikiSource) {
+        val fullImage = if (!image.contains(":")) {
+            "$image:latest"
+        } else {
+            image
+        }
+
+        laiki.output.addResource(image, "Image", metadata, src)
+        images.add(fullImage)
     }
 
 }

@@ -18,12 +18,13 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/>
  */
-package eu.openanalytics.laiki.modules.crane
+package eu.openanalytics.laiki.modules.crane.deployers
 
 import eu.openanalytics.laiki.api.LaikiDeployer
 import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.api.success
 import eu.openanalytics.laiki.modules.LaikiModules
+import eu.openanalytics.laiki.modules.crane.targets.CraneTarget
 import eu.openanalytics.laiki.modules.forceServerSideApply
 import eu.openanalytics.laiki.modules.support.DeploymentStatusChecker
 import eu.openanalytics.laiki.modules.support.k8s

@@ -18,9 +18,11 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/>
  */
-package eu.openanalytics.laiki.modules.shinyproxy
+package eu.openanalytics.laiki.modules.shinyproxy.support
 
 import eu.openanalytics.laiki.modules.LaikiModules
+import eu.openanalytics.laiki.modules.shinyproxy.deployers.ShinyProxyDeployer
+import eu.openanalytics.laiki.modules.shinyproxy.targets.ShinyProxyTarget
 import eu.openanalytics.laiki.modules.support.k8s
 import io.fabric8.kubernetes.api.model.Event
 import io.fabric8.kubernetes.api.model.ObjectReferenceBuilder

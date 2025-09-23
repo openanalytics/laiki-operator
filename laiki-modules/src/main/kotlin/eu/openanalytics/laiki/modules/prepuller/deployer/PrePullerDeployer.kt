@@ -18,12 +18,13 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/>
  */
-package eu.openanalytics.laiki.modules.prepuller
+package eu.openanalytics.laiki.modules.prepuller.deployer
 
 import eu.openanalytics.laiki.api.LaikiDeployer
 import eu.openanalytics.laiki.api.success
 import eu.openanalytics.laiki.modules.LaikiModules
 import eu.openanalytics.laiki.modules.forceServerSideApply
+import eu.openanalytics.laiki.modules.prepuller.targets.PrePullerTarget
 import io.fabric8.kubernetes.api.model.ContainerBuilder
 import io.fabric8.kubernetes.api.model.IntOrString
 import io.fabric8.kubernetes.api.model.Quantity

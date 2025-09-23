@@ -18,7 +18,7 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/>
  */
-package eu.openanalytics.laiki.modules.crane
+package eu.openanalytics.laiki.modules.crane.targets
 
 import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
@@ -29,6 +29,8 @@ import eu.openanalytics.laiki.api.LaikiTargetMetadata
 import eu.openanalytics.laiki.api.LaikiValidationException
 import eu.openanalytics.laiki.api.assertType
 import eu.openanalytics.laiki.api.laiki
+import eu.openanalytics.laiki.modules.crane.CraneReport
+import kotlin.collections.iterator
 
 class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 

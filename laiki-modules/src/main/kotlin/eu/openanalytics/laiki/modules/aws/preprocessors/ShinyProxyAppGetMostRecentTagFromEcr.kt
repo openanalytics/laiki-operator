@@ -18,7 +18,7 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/>
  */
-package eu.openanalytics.laiki.modules.aws
+package eu.openanalytics.laiki.modules.aws.preprocessors
 
 import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.api.LaikiPreProcessor
@@ -28,7 +28,7 @@ import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.validationError
 import eu.openanalytics.laiki.modules.shinyproxy.ShinyProxyApp
 
-class GetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>(CT(), "GetMostRecentTagFromEcr") {
+class ShinyProxyAppGetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>(CT(), "GetMostRecentTagFromEcr") {
 
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> {
         val spec = resource.spec.getSpec()
@@ -37,7 +37,7 @@ class GetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>(CT(), "GetMostR
         }
 
         if (spec.containsKey("container-image")) {
-            return Result.validationError("Cannot specify both 'container-image' and 'container-image-most-recent-tag-from-ecr'")
+            return Result.Companion.validationError("Cannot specify both 'container-image' and 'container-image-most-recent-tag-from-ecr'")
         }
 
         // TODO replace stub by real logic here

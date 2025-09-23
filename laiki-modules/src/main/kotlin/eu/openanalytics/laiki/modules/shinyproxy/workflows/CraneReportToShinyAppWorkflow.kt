@@ -18,14 +18,15 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/>
  */
-package eu.openanalytics.laiki.modules.shinyproxy
+package eu.openanalytics.laiki.modules.shinyproxy.workflows
 
 import eu.openanalytics.laiki.api.LaikiTargets
 import eu.openanalytics.laiki.api.LaikiTargetsProvider
 import eu.openanalytics.laiki.api.LaikiValidationException
 import eu.openanalytics.laiki.api.LaikiWorkflow
 import eu.openanalytics.laiki.modules.crane.CraneReport
-import eu.openanalytics.laiki.modules.crane.CraneTarget
+import eu.openanalytics.laiki.modules.crane.targets.CraneTarget
+import eu.openanalytics.laiki.modules.shinyproxy.targets.ShinyProxyTarget
 
 class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTargetsProvider<CraneTarget>) : LaikiWorkflow<CraneReport, ShinyProxyTarget>("CraneReportToShinyAppWorkflow") {
 
@@ -33,7 +34,9 @@ class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTarge
         val result = resource.spec.getSpec().toMutable()
 
         val shinyProxyTarget = targets.getMatchingTarget(resource)
-        val craneTarget = craneTargetsProvider.getTargets()?.getMatchingTarget(resource) ?: throw LaikiValidationException("No Crane target found")
+        val craneTarget = craneTargetsProvider.getTargets()?.getMatchingTarget(resource) ?: throw LaikiValidationException(
+            "No Crane target found"
+        )
 
         val id = "report-${resource.repository}-${resource.name}"
         if (shinyProxyTarget.hasApp(id)) {

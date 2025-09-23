@@ -18,17 +18,24 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/>
  */
-package eu.openanalytics.laiki.modules.crane
+package eu.openanalytics.laiki.modules.prepuller.workflows
 
 import eu.openanalytics.laiki.api.LaikiTargets
 import eu.openanalytics.laiki.api.LaikiWorkflow
+import eu.openanalytics.laiki.api.success
+import eu.openanalytics.laiki.modules.prepuller.targets.PrePullerTarget
+import eu.openanalytics.laiki.modules.shinyproxy.ShinyProxyApp
 
+class ShinyProxyAppToPrePullerWorkflow : LaikiWorkflow<ShinyProxyApp, PrePullerTarget>("ShinyProxyAppToPrePullerWorkflow") {
 
-class CraneReportWorkflow : LaikiWorkflow<CraneReport, CraneTarget>("CraneReportWorkflow") {
-
-    override fun process(resource: CraneReport, targets: LaikiTargets<CraneTarget>) = runCatching {
-        val spec = resource.spec.getSpec()
-        targets.getMatchingTarget(resource).addReport(resource.repository, spec, resource.metadata.src.copy(workflow = name))
+    override fun process(resource: ShinyProxyApp, targets: LaikiTargets<PrePullerTarget>): Result<Unit> = runCatching {
+        val laikiSpec = resource.spec.getSpec()
+        val image = laikiSpec.getStringOrNull("container-image") ?: return Result.success()
+        if (!image.contains("#{")) {
+            // assume there is only one pre puller target
+            val target = targets.iterator().next()
+            target.addImage(image, resource.metadata.src.copy(workflow = name))
+        }
     }
 
 }

@@ -24,6 +24,9 @@ import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.api.LaikiContainer
 import eu.openanalytics.laiki.api.LaikiModuleBootstrap
 import eu.openanalytics.laiki.modules.LaikiModules
+import eu.openanalytics.laiki.modules.crane.deployers.CraneDeployer
+import eu.openanalytics.laiki.modules.crane.targets.CraneTarget
+import eu.openanalytics.laiki.modules.crane.workflows.CraneReportWorkflow
 
 class Bootstrap : LaikiModuleBootstrap {
 

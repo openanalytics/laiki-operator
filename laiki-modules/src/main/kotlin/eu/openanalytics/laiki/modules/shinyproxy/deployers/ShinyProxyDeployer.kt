@@ -18,7 +18,7 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/>
  */
-package eu.openanalytics.laiki.modules.shinyproxy
+package eu.openanalytics.laiki.modules.shinyproxy.deployers
 
 import com.fasterxml.jackson.module.kotlin.convertValue
 import eu.openanalytics.laiki.api.LaikiDeployer
@@ -26,11 +26,12 @@ import eu.openanalytics.laiki.api.LaikiInternalException
 import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.modules.LaikiModules
+import eu.openanalytics.laiki.modules.shinyproxy.support.ShinyProxyEventListener
+import eu.openanalytics.laiki.modules.shinyproxy.targets.ShinyProxyTarget
 import eu.openanalytics.laiki.modules.support.k8s
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
 import io.fabric8.kubernetes.api.model.GenericKubernetesResourceBuilder
 import java.time.OffsetDateTime
-
 
 class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
 

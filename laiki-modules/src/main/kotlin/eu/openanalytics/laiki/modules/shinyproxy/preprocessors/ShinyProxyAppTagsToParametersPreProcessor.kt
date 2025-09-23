@@ -18,7 +18,7 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/>
  */
-package eu.openanalytics.laiki.modules.shinyproxy
+package eu.openanalytics.laiki.modules.shinyproxy.preprocessors
 
 import com.fasterxml.jackson.databind.JsonNode
 import eu.openanalytics.laiki.api.CT
@@ -31,8 +31,9 @@ import eu.openanalytics.laiki.api.assertType
 import eu.openanalytics.laiki.api.error
 import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.modules.LaikiModules
+import eu.openanalytics.laiki.modules.shinyproxy.ShinyProxyApp
 
-class TagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT(), "TagsToParametersPreProcessor") {
+class ShinyProxyAppTagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT(), "TagsToParametersPreProcessor") {
 
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> = runCatching {
         val result = resource.spec.getSpec().toMutable()
