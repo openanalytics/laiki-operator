@@ -26,6 +26,7 @@ import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.api.LaikiMutableJsonList
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
 import eu.openanalytics.laiki.api.LaikiValidationException
+import eu.openanalytics.laiki.api.laiki
 
 internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>, private val path: String) : Map<String, Any> by map, LaikiMutableJsonObject {
 
@@ -40,6 +41,8 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
     override fun getStringOrError(key: String) = laikiJsonObject.getStringOrError(key)
 
     override fun getStringOrNull(key: String) = laikiJsonObject.getStringOrError(key)
+
+    override fun isString(key: String): Boolean = laikiJsonObject.isString(key)
 
     override fun getObjectOrError(key: String): LaikiMutableJsonObject {
         val n = get(key) ?: throw LaikiValidationException("Required property '$path/$key' not defined")
@@ -57,6 +60,8 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
         throw LaikiValidationException("Required property '${path}/$key' should be a string")
     }
 
+    override fun isObject(key: String): Boolean = laikiJsonObject.isObject(key)
+
     override fun getListOrError(key: String): LaikiMutableJsonList<Any> {
         val list = get(key) ?: throw LaikiValidationException("Required property '$path/$key' not defined")
         if (list is LaikiJsonList<*>) {
@@ -64,6 +69,8 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
         }
         throw LaikiValidationException("Required property '${path}/$key' should be a list")
     }
+
+    override fun isList(key: String): Boolean = laikiJsonObject.isList(key)
 
     override fun getOrCreateList(key: String): LaikiMutableJsonList<Any> {
         val list = get(key)

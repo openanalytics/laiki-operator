@@ -39,6 +39,7 @@ import eu.openanalytics.laiki.api.LaikiTarget
 import eu.openanalytics.laiki.api.LaikiTargetMetadata
 import eu.openanalytics.laiki.api.Type
 import eu.openanalytics.laiki.api.error
+import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.api.orThrow
 import eu.openanalytics.laiki.api.success
 import eu.openanalytics.laiki.api.validationError
@@ -52,15 +53,9 @@ import java.io.File
 
 class Parser(private val container: Container) {
 
-    private val objectMapper = ObjectMapper(YAMLFactory())
+    private val objectMapper = LaikiImpl.createObjectMapper()
 
     init {
-        objectMapper.registerKotlinModule()
-        objectMapper.setPropertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
-        val module = SimpleModule()
-        module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
-        module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
-        objectMapper.registerModule(module)
         container.resources.init(container.getResourceTypes())
     }
 

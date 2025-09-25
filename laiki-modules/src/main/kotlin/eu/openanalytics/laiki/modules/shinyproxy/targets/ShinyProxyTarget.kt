@@ -27,23 +27,18 @@ import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.LaikiTarget
 import eu.openanalytics.laiki.api.LaikiTargetMetadata
 import eu.openanalytics.laiki.api.LaikiValidationException
-import eu.openanalytics.laiki.api.assertType
 import eu.openanalytics.laiki.api.laiki
 
 class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 
-    private val additionalPatches: String?
-    private val baseConfig: LaikiJsonObject
     private val shinyProxyApps = arrayListOf<LaikiJsonObject>()
     private val shinyProxyIds = hashMapOf<String, LaikiSource>() // id to source
 
     init {
         val s = spec.getSpec()
-        baseConfig = s.getObjectOrError("base-config")
-        if (baseConfig.getObjectOrError("proxy")["specs"] != null) {
-            throw LaikiValidationException("Property 'base-config.proxy.specs' should not be defined")
+        if (s.getObjectOrError("proxy")["specs"] != null) {
+            throw LaikiValidationException("Property 'proxy.specs' should not be defined")
         }
-        additionalPatches = s.getStringOrNull("additional-patches")
     }
 
     fun hasApp(id: String): Boolean {
@@ -57,19 +52,13 @@ class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTa
             throw LaikiValidationException("ShinyProxyApp with id '$id' already exists, defined at '$conflicting'")
         }
 
-        val res = app.toMutable()
-        if (additionalPatches != null) {
-            val p = laiki.createMutableJsonObject(mapOf("patches" to additionalPatches))
-            res.getOrCreateList("kubernetes-authorized-pod-patches").assertType<LaikiMutableJsonObject>("object").add(p)
-        }
-
         laiki.output.addResource(app.getStringOrError("id"), "ShinyProxyApp", metadata, src)
-        shinyProxyApps.add(res)
+        shinyProxyApps.add(app)
         shinyProxyIds[id] = src
     }
 
     fun createConfig(): LaikiMutableJsonObject {
-        val res = baseConfig.toMutable()
+        val res = spec.getSpec().toMutable()
         res.getObjectOrError("proxy").getOrCreateList("specs").addAll(shinyProxyApps)
 
         return res

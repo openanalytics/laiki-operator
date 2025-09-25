@@ -24,13 +24,19 @@ interface LaikiJsonObject : Map<String, Any> {
 
     fun toMutable(): LaikiMutableJsonObject
 
+    override fun containsKey(key: String): Boolean
+    override fun get(key: String): Any?
+
     fun getStringOrError(key: String): String
     fun getStringOrNull(key: String): String?
+    fun isString(key: String): Boolean
 
     fun getObjectOrError(key: String): LaikiJsonObject
     fun getObjectOrNull(key: String): LaikiJsonObject?
+    fun isObject(key: String): Boolean
 
     fun getListOrError(key: String): LaikiJsonList<Any>
+    fun isList(key: String): Boolean
 
     fun hash(): String
 

@@ -20,6 +20,12 @@
  */
 package eu.openanalytics.laiki.internal
 
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.PropertyNamingStrategies
+import com.fasterxml.jackson.databind.module.SimpleModule
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
+import com.fasterxml.jackson.module.kotlin.readValue
+import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import eu.openanalytics.laiki.api.Laiki
 import eu.openanalytics.laiki.api.LaikiInternalException
 import eu.openanalytics.laiki.api.LaikiJsonList
@@ -31,7 +37,9 @@ import eu.openanalytics.laiki.api.LaikiOutput
 import eu.openanalytics.laiki.api.LaikiValidationException
 import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.api.orThrow
+import eu.openanalytics.laiki.internal.json.LaikiJsonListDeserializer
 import eu.openanalytics.laiki.internal.json.LaikiJsonListImpl
+import eu.openanalytics.laiki.internal.json.LaikiJsonObjectDeserializer
 import eu.openanalytics.laiki.internal.json.LaikiJsonObjectImpl
 import eu.openanalytics.laiki.internal.json.LaikiMutableJsonListImpl
 import eu.openanalytics.laiki.internal.json.LaikiMutableJsonObjectImpl
@@ -41,6 +49,8 @@ import eu.openanalytics.laiki.internal.runner.WorkflowRunner
 import java.util.*
 
 class LaikiImpl : Laiki {
+
+    private val objectMapper = createObjectMapper()
 
     override fun createJsonObject(data: Map<String, Any>): LaikiJsonObject {
         return LaikiJsonObjectImpl(data, "runtime")
@@ -56,6 +66,14 @@ class LaikiImpl : Laiki {
 
     override fun <T> createMutableJsonList(data: List<T>): LaikiMutableJsonList<T> {
         return LaikiMutableJsonListImpl(ArrayList(data), "runtime")
+    }
+
+    override fun parseJsonPatch(json: String): LaikiJsonList<LaikiJsonObject> {
+        return objectMapper.readValue<List<Map<String, String>>>(json) as LaikiJsonList<LaikiJsonObject>
+    }
+
+    override fun writeJson(data: Any): String {
+        return objectMapper.writeValueAsString(data)
     }
 
     override suspend fun run() {
@@ -108,5 +126,20 @@ class LaikiImpl : Laiki {
 
     val outputImpl = LaikiOutputImpl()
     override val output: LaikiOutput = outputImpl
+
+    companion object {
+
+        fun createObjectMapper(): ObjectMapper {
+            val objectMapper: ObjectMapper = ObjectMapper(YAMLFactory())
+            objectMapper.registerKotlinModule()
+            objectMapper.setPropertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
+            val module = SimpleModule()
+            module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
+            module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
+            objectMapper.registerModule(module)
+            return objectMapper
+        }
+
+    }
 
 }

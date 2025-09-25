@@ -30,6 +30,10 @@ interface Laiki {
 
     fun <T> createMutableJsonList(data: List<T>): LaikiMutableJsonList<T>
 
+    fun parseJsonPatch(json: String): LaikiJsonList<LaikiJsonObject>
+
+    fun writeJson(data: Any): String
+
     suspend fun run()
 
     val output: LaikiOutput

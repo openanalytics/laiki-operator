@@ -53,6 +53,11 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
         throw LaikiValidationException("Optional property '${path}/$key' should be a string")
     }
 
+    override fun isString(key: String): Boolean {
+        val n = get(key) ?: throw LaikiValidationException("Required property '${path}/$key' not defined")
+        return n is String
+    }
+
     override fun getObjectOrError(key: String): LaikiJsonObject {
         val n = get(key) ?: throw LaikiValidationException("Required property '${path}/$key' not defined")
         if (n is LaikiJsonObject) {
@@ -69,12 +74,22 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
         throw LaikiValidationException("Optional property '${path}/$key' should be an object")
     }
 
+    override fun isObject(key: String): Boolean {
+        val o = get(key) ?: throw LaikiValidationException("Required property '${path}/$key' not defined")
+        return o is LaikiJsonObject
+    }
+
     override fun getListOrError(key: String): LaikiJsonList<Any> {
         val list = get(key) ?: throw LaikiValidationException("Required property '${path}/$key' not defined")
         if (list is LaikiJsonList<*>) {
             return list as LaikiJsonList<Any>
         }
         throw LaikiValidationException("Required property '${path}/$key' should be a list")
+    }
+
+    override fun isList(key: String): Boolean {
+        val list = get(key) ?: throw LaikiValidationException("Required property '${path}/$key' not defined")
+        return list is LaikiJsonList<*>
     }
 
     override fun toMutable(): LaikiMutableJsonObject {
