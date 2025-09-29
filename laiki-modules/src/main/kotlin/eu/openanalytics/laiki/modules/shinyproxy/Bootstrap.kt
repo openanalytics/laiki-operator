@@ -26,6 +26,7 @@ import eu.openanalytics.laiki.api.LaikiModuleBootstrap
 import eu.openanalytics.laiki.api.createTargetsProvider
 import eu.openanalytics.laiki.modules.LaikiModules
 import eu.openanalytics.laiki.modules.shinyproxy.deployers.ShinyProxyDeployer
+import eu.openanalytics.laiki.modules.shinyproxy.preprocessors.CraneRepositoryForShinyProxyAppPreProcessor
 import eu.openanalytics.laiki.modules.shinyproxy.preprocessors.ShinyProxyAppDefaultsPreProcessor
 import eu.openanalytics.laiki.modules.shinyproxy.preprocessors.ShinyProxyAppTagsToParametersPreProcessor
 import eu.openanalytics.laiki.modules.shinyproxy.targets.ShinyProxyTarget
@@ -46,6 +47,7 @@ class Bootstrap : LaikiModuleBootstrap {
         laikiContainer.registerDeployer(CT(), ShinyProxyDeployer())
         laikiContainer.registerPreProcessor(CT(), ShinyProxyAppTagsToParametersPreProcessor())
         laikiContainer.registerPreProcessor(CT(), ShinyProxyAppDefaultsPreProcessor())
+        laikiContainer.registerPreProcessor(CT(), CraneRepositoryForShinyProxyAppPreProcessor(laikiContainer.createTargetsProvider()))
     }
 
     override fun close() {

@@ -38,6 +38,8 @@ interface LaikiJsonObject : Map<String, Any> {
     fun getListOrError(key: String): LaikiJsonList<Any>
     fun isList(key: String): Boolean
 
+    fun getBooleanOrNull(key: String): Boolean?
+
     fun hash(): String
 
     fun path(): String

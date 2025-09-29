@@ -28,6 +28,8 @@ interface LaikiMutableJsonObject : LaikiJsonObject, Map<String, Any> {
 
     fun getOrCreateList(key: String): LaikiMutableJsonList<Any>
 
+    fun getOrCreateObject(key: String): LaikiMutableJsonObject
+
     // adds entry, throws error if fuzzy key already exists
     fun add(key: String, value: Any)
 

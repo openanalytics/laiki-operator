@@ -33,7 +33,7 @@ class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTarge
     override fun process(resource: CraneReport, targets: LaikiTargets<ShinyProxyTarget>) = runCatching {
         val result = resource.spec.getSpec().toMutable()
 
-        val shinyProxyTarget = targets.getMatchingTarget(resource)
+        val shinyProxyTarget = targets.getMatchingTarget(resource, false)
         val craneTarget = craneTargetsProvider.getTargets()?.getMatchingTarget(resource) ?: throw LaikiValidationException(
             "No Crane target found"
         )

@@ -26,6 +26,7 @@ import eu.openanalytics.laiki.api.LaikiModuleBootstrap
 import eu.openanalytics.laiki.modules.LaikiModules
 import eu.openanalytics.laiki.modules.crane.deployers.CraneDeployer
 import eu.openanalytics.laiki.modules.crane.targets.CraneTarget
+import eu.openanalytics.laiki.modules.crane.workflows.CraneRepositoryForShinyProxyAppWorkflow
 import eu.openanalytics.laiki.modules.crane.workflows.CraneReportWorkflow
 
 class Bootstrap : LaikiModuleBootstrap {
@@ -35,6 +36,7 @@ class Bootstrap : LaikiModuleBootstrap {
         laikiContainer.registerTargetType("Crane", CT(), ::CraneTarget)
 
         laikiContainer.registerWorkflow(CT(), CT(), CraneReportWorkflow())
+        laikiContainer.registerWorkflow(CT(), CT(), CraneRepositoryForShinyProxyAppWorkflow())
         laikiContainer.registerDeployer(CT(), CraneDeployer())
     }
 

@@ -26,7 +26,6 @@ import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.api.LaikiMutableJsonList
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
 import eu.openanalytics.laiki.api.LaikiValidationException
-import eu.openanalytics.laiki.api.laiki
 
 internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>, private val path: String) : Map<String, Any> by map, LaikiMutableJsonObject {
 
@@ -72,6 +71,8 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
 
     override fun isList(key: String): Boolean = laikiJsonObject.isList(key)
 
+    override fun getBooleanOrNull(key: String): Boolean? = laikiJsonObject.getBooleanOrNull(key)
+
     override fun getOrCreateList(key: String): LaikiMutableJsonList<Any> {
         val list = get(key)
         if (list == null) {
@@ -83,6 +84,16 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
             throw LaikiValidationException("Optional property '${path}/$key' should be a list")
         }
         return list as LaikiMutableJsonList<Any>
+    }
+
+    override fun getOrCreateObject(key: String): LaikiMutableJsonObject {
+        val o = get(key)
+        if (o == null) {
+            val res = LaikiMutableJsonObjectImpl(hashMapOf(), path = key)
+            map[key] = res
+            return res
+        }
+        return o as LaikiMutableJsonObject
     }
 
     override fun add(key: String, value: Any) {

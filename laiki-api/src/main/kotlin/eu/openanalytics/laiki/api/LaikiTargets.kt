@@ -22,7 +22,7 @@ package eu.openanalytics.laiki.api
 
 interface LaikiTargets<T : LaikiTarget> {
 
-    fun getMatchingTarget(resource: LaikiResource): T
+    fun getMatchingTarget(resource: LaikiResource, matchName: Boolean = true): T
 
     operator fun iterator(): Iterator<T>
 

@@ -92,6 +92,20 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
         return list is LaikiJsonList<*>
     }
 
+    override fun getBooleanOrNull(key: String): Boolean? {
+        if (!containsKey(key)) {
+            return null
+        }
+        val s = get(key) ?: return null
+        if (s is String) {
+            return s.lowercase().toBooleanStrictOrNull()
+        }
+        if (s is Boolean) {
+            return s
+        }
+        throw LaikiValidationException("Optional property '${path}/$key' should be a boolean")
+    }
+
     override fun toMutable(): LaikiMutableJsonObject {
         val res = HashMap<String, Any>()
         for ((key, value) in this) {

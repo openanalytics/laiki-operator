@@ -27,32 +27,33 @@ import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.LaikiTarget
 import eu.openanalytics.laiki.api.LaikiTargetMetadata
 import eu.openanalytics.laiki.api.LaikiValidationException
-import eu.openanalytics.laiki.api.assertType
 import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.modules.crane.CraneReport
-import kotlin.collections.iterator
 
 class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 
-    private val repositories: Map<String, ArrayList<LaikiJsonObject>>
+    private val repositories: LaikiMutableJsonObject
     private val baseConfig: LaikiJsonObject
 
     init {
         val s = spec.getSpec()
         baseConfig = s.getObjectOrError("base-config")
         val app = baseConfig.getObjectOrError("app")
-        repositories = app.getListOrError("repositories").assertType<LaikiJsonObject>("object").associate {
-            it.getStringOrError("name") to arrayListOf()
-        }
+        repositories = app.getObjectOrError("repositories").toMutable()
     }
 
     fun addReport(repository: String, report: LaikiJsonObject, src: LaikiSource) {
-        val repo = repositories[repository] ?: throw LaikiValidationException("No repository '$repository' defined in Crane")
-        if (repo.any { it.getStringOrError("name").equals(report.getStringOrError("name"), true) }) {
+        val repo = repositories.getObjectOrNull(repository)?.toMutable() ?: throw LaikiValidationException("No repository '$repository' defined in Crane")
+        val paths = repo.getOrCreateObject("paths")
+        if (paths.containsKey(report.getStringOrError("name"))) {
             throw LaikiValidationException("A report with name '${report.getStringOrError("name")}' already exists in repository '$repository'")
         }
+
         laiki.output.addResource(report.getStringOrError("name"), "CraneReport", metadata, src)
-        repo.add(report)
+
+        paths.add(report.getStringOrError("name"), report)
+        repo.replace("paths", paths)
+        repositories.replace(repository, repo)
     }
 
     fun getUrlToReport(craneReport: CraneReport): String {
@@ -68,19 +69,18 @@ class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(
         return url + craneReport.repository + "/" + craneReport.name
     }
 
+    fun addDataVolume(name: String, dataVolume: LaikiJsonObject, src: LaikiSource) {
+        if (repositories.containsKey(name)) {
+            throw LaikiValidationException("A repository with name '${name}' already exists")
+        }
+        laiki.output.addResource(name, "CraneDataVolume", metadata, src)
+
+        repositories.add(name, dataVolume)
+    }
+
     fun createConfig(): LaikiJsonObject {
         val result = baseConfig.toMutable()
-        val repositoriesJson = result.getObjectOrError("app").getListOrError("repositories").assertType<LaikiMutableJsonObject>("object")
-
-        for ((targetRepository, reports) in repositories) {
-            for (repository in repositoriesJson) {
-                if (repository.getStringOrError("name") == targetRepository) {
-                    repository.getOrCreateList("paths").addAll(reports)
-                    break
-                }
-            }
-        }
-
+        result.getOrCreateObject("app").replace("repositories", repositories)
         return result
     }
 

@@ -30,14 +30,14 @@ class LaikiTargetsImpl<T : LaikiTarget>(private val targetType: String) : LaikiT
 
     private val targets = arrayListOf<T>()
 
-    override fun getMatchingTarget(resource: LaikiResource): T {
+    override fun getMatchingTarget(resource: LaikiResource, matchName: Boolean): T {
         // find the unique target specified by the resource
         // targetName or targetNamespace can be (both) null, as long as a unique target is found
         if (targets.isEmpty()) {
             // this should not happen
             throw LaikiInternalException("No targets defined")
         }
-        val target = targets.firstOrNull { it.metadata.namespace == resource.metadata.targetNamespace && it.metadata.name == resource.metadata.targetName }
+        val target = targets.firstOrNull { it.metadata.namespace == resource.metadata.targetNamespace && (!matchName || it.metadata.name == resource.metadata.targetName) }
         if (target == null) {
             val targetStr = targets.joinToString(", ") { "'${it.metadata.namespace}/${it.metadata.name}'" }
             throw LaikiValidationException("No target of type '${targetType}' with name '${resource.metadata.targetName}' in namespace '${resource.metadata.targetNamespace}' found (available targets: $targetStr)")
