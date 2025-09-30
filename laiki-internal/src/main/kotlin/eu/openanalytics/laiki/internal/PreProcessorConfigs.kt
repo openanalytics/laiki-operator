@@ -39,9 +39,12 @@ class PreProcessorConfigs {
     }
 
     @Suppress("UNCHECKED_CAST")
-    fun <T: LaikiPreProcessor<out LaikiResource>> getMatchingPreProcessorConfigs(type: Type<out LaikiPreProcessor<out LaikiResource>>, resource: LaikiResource): List<LaikiPreProcessorConfig<T>> {
+    fun <T : LaikiPreProcessor<out LaikiResource>> getMatchingPreProcessorConfigs(type: Type<out LaikiPreProcessor<out LaikiResource>>, resource: LaikiResource): List<LaikiPreProcessorConfig<T>> {
         val result = arrayListOf<LaikiPreProcessorConfig<T>>()
 
+        if (preProcessorConfigs.get(type) == null) {
+            return result
+        }
         val preProcessorConfigsOfType = preProcessorConfigs.get(type) as List<LaikiPreProcessorConfig<T>> ?: return result
         for (preProcessorConfig in preProcessorConfigsOfType) {
             if (preProcessorConfig.metadata.targetName == null && preProcessorConfig.metadata.targetNamespace == null) {
