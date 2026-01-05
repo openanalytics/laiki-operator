@@ -1,7 +1,7 @@
 /*
  * laiki-modules
  *
- * Copyright (C) 2024-2025 Open Analytics
+ * Copyright (C) 2024-2026 Open Analytics
  *
  * ===========================================================================
  *
