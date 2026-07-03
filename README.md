@@ -4,7 +4,7 @@
 
 **Self-service data science. 100% open source.**
 
-[Website](https://laiki.dev) &nbsp;|&nbsp; [Documentation](https://laiki.dev/docs/) &nbsp;|&nbsp; [Support](#getting-support)
+[Website](https://laiki.dev) &nbsp;|&nbsp; [Documentation](https://laiki.dev/docs/laiki-operator/) &nbsp;|&nbsp; [Support](#getting-support)
 
 <br/>
 
@@ -21,7 +21,7 @@
 ---
 
 In Greece a Laiki (λαϊκή αγορά) is a traditional people's market where farmers
-sell fresh produce directly to people on the street. Similarly Laiki is a
+sell fresh produce directly to people on the street. Similarly [Laiki](https://laiki.dev) is a
 platform data scientists can use to bring their work directly to end users while
 respecting best practices of infrastructure as code. Rolling out reports and
 data science apps is one Git commit away.
@@ -31,7 +31,7 @@ workflows that provide self-service capabilities for data scientists.
 
 ## Getting started
 
-To get started, check out the [docs](https://laiki.dev/docs/getting-started/) on our website.
+To get started, check out the [docs](https://laiki.dev/docs/laiki-operator/) on our website.
 We're still in the process of creating complete documentation, stay tuned!
 
 ## Getting Support
