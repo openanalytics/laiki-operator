@@ -32,7 +32,7 @@ import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.modules.shinyproxy.ShinyProxyApp
 
-class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT(), "ShinyProxyAppDefaultsPreProcessor") {
+class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< ShinyProxyAppDefaultsPreProcessor>(), "ShinyProxyAppDefaultsPreProcessor") {
 
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> = runCatching {
         val result = resource.spec.getSpec().toMutable()

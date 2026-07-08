@@ -27,20 +27,22 @@ import eu.openanalytics.laiki.api.LaikiPreProcessor
 import eu.openanalytics.laiki.api.LaikiPreProcessorConfig
 import eu.openanalytics.laiki.api.LaikiResource
 import eu.openanalytics.laiki.api.LaikiSpec
-import eu.openanalytics.laiki.api.LaikiTargetsProvider
 import eu.openanalytics.laiki.api.assertType
 import eu.openanalytics.laiki.api.laiki
 import eu.openanalytics.laiki.modules.shinyproxy.ShinyProxyApp
-import eu.openanalytics.laiki.modules.shinyproxy.targets.ShinyProxyTarget
 
-class CraneRepositoryForShinyProxyAppPreProcessor(private val shinyProxyTargetsProvider: LaikiTargetsProvider<ShinyProxyTarget>) : LaikiPreProcessor<ShinyProxyApp>(CT(), "CraneRepositoryForShinyProxyAppPreProcessor"){
+class CraneRepositoryForShinyProxyAppPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<CraneRepositoryForShinyProxyAppPreProcessor>(), "CraneRepositoryForShinyProxyAppPreProcessor") {
 
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> {
         val craneSpec = resource.spec.getSpec().getObjectOrNull("crane-data-repository")
+        if (preProcessorConfigs.size != 1) {
+            throw LaikiInternalException("This pre-processor requires exactly one matching PreProcessorConfig")
+        }
+        val preProcessorConfig = preProcessorConfigs.first()
+        val claimName = preProcessorConfig.spec.getSpec().getStringOrError("crane-pvc-name")
+
         if (craneSpec != null) {
             val result = resource.spec.getSpec().toMutable()
-
-            val claimName = shinyProxyTargetsProvider.getTargets()?.getMatchingTarget(resource)?.spec?.getSpec()?.getObjectOrError("laiki")?.getStringOrError("crane-pvc-name") ?: throw LaikiInternalException("No claimName found")
 
             val readOnly = craneSpec.getBooleanOrNull("mount-read-only") ?: false
             val additionalPatches = laiki.writeJson(listOf(
@@ -72,7 +74,7 @@ class CraneRepositoryForShinyProxyAppPreProcessor(private val shinyProxyTargetsP
                 )
             ))
 
-            val  patch = laiki.createMutableJsonObject(mapOf("patches" to additionalPatches))
+            val patch = laiki.createMutableJsonObject(mapOf("patches" to additionalPatches))
             result.getOrCreateList("kubernetes-authorized-pod-patches").assertType<LaikiMutableJsonObject>("object").add(patch)
             return Result.success(ShinyProxyApp(LaikiSpec(result), resource.metadata))
         }

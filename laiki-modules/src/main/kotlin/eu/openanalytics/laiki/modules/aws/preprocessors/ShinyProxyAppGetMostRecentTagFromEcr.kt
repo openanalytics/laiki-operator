@@ -28,7 +28,7 @@ import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.validationError
 import eu.openanalytics.laiki.modules.shinyproxy.ShinyProxyApp
 
-class ShinyProxyAppGetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>(CT(), "GetMostRecentTagFromEcr") {
+class ShinyProxyAppGetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppGetMostRecentTagFromEcr>(), "GetMostRecentTagFromEcr") {
 
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> {
         val spec = resource.spec.getSpec()

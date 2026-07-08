@@ -144,10 +144,10 @@ class Parser(private val container: Container) {
         val preProcessorName = dto.laikiMetadata.preProcessorName ?: return Result.error("PreProcessorNamecannot be null")
         val preProcessor = container.getPreProcessor(preProcessorName) ?: return Result.validationError("Unknown pre-processor-name: '${preProcessorName}'")
         if (dto.laikiMetadata.namespace != null) {
-            return Result.validationError("a pre-process-config should not specify 'laiki-metadata.namespace'")
+            return Result.validationError("a pre-processor-config should not specify 'laiki-metadata.namespace'")
         }
         if (dto.laikiMetadata.name == null) {
-            return Result.validationError("a pre-process-config must specify 'laiki-metadata.name'")
+            return Result.validationError("a pre-processor-config must specify 'laiki-metadata.name'")
         }
         // TODO pass something to LaikiSource?
         val metadata = LaikiPreProcessorConfigMetadata(preProcessor.type, dto.laikiMetadata.name, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, LaikiSource(file = file.path))

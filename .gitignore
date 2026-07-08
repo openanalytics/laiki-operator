@@ -228,3 +228,4 @@ buildNumber.properties
 
 build.sh
 input/**
+deployment/**

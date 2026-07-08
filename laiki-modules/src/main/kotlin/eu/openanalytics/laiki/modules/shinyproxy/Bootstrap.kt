@@ -47,7 +47,7 @@ class Bootstrap : LaikiModuleBootstrap {
         laikiContainer.registerDeployer(CT(), ShinyProxyDeployer())
         laikiContainer.registerPreProcessor(CT(), ShinyProxyAppTagsToParametersPreProcessor())
         laikiContainer.registerPreProcessor(CT(), ShinyProxyAppDefaultsPreProcessor())
-        laikiContainer.registerPreProcessor(CT(), CraneRepositoryForShinyProxyAppPreProcessor(laikiContainer.createTargetsProvider()))
+        laikiContainer.registerPreProcessor(CT(), CraneRepositoryForShinyProxyAppPreProcessor())
     }
 
     override fun close() {
