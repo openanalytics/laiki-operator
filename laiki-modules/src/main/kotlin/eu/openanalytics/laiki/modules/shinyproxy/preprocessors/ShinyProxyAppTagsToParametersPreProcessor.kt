@@ -20,7 +20,6 @@
  */
 package eu.openanalytics.laiki.modules.shinyproxy.preprocessors
 
-import com.fasterxml.jackson.databind.JsonNode
 import eu.openanalytics.laiki.api.CT
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
 import eu.openanalytics.laiki.api.LaikiPreProcessor
@@ -30,7 +29,6 @@ import eu.openanalytics.laiki.api.LaikiSpec
 import eu.openanalytics.laiki.api.assertType
 import eu.openanalytics.laiki.api.error
 import eu.openanalytics.laiki.api.laiki
-import eu.openanalytics.laiki.modules.LaikiModules
 import eu.openanalytics.laiki.modules.shinyproxy.ShinyProxyApp
 
 class ShinyProxyAppTagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppTagsToParametersPreProcessor>(), "TagsToParametersPreProcessor") {
@@ -87,7 +85,7 @@ class ShinyProxyAppTagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyAp
             )
         }
 
-        result.replace("parameters", LaikiModules.objectMapper.convertValue(parameters, JsonNode::class.java))
+        result.replace("parameters", parameters)
         result.replace("container-image", result.getStringOrError("container-image") + ":#{proxy.getRuntimeObject('SHINYPROXY_PARAMETERS').getValue('tag')}")
 
         return Result.success(ShinyProxyApp(LaikiSpec(result), resource.metadata))

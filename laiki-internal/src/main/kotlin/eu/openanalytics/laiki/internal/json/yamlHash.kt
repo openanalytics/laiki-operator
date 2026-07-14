@@ -20,15 +20,16 @@
  */
 package eu.openanalytics.laiki.internal.json
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.dataformat.yaml.YAMLMapper
 import java.math.BigInteger
 import java.security.MessageDigest
 
 internal fun yamlHash(input: Any): String {
-    val objectMapper = ObjectMapper(YAMLFactory())
-    objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true)
+    val objectMapper: ObjectMapper = YAMLMapper.builder()
+        .configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true)
+        .build()
     // first convert to map, those ordering does not happen on other types (such as the internal Laiki types)
     val asMap = objectMapper.convertValue(input, MutableMap::class.java)
     val yaml = objectMapper.writeValueAsString(asMap)

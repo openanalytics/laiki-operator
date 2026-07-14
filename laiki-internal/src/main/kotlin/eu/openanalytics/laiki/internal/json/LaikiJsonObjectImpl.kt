@@ -20,11 +20,11 @@
  */
 package eu.openanalytics.laiki.internal.json
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import eu.openanalytics.laiki.api.LaikiJsonList
 import eu.openanalytics.laiki.api.LaikiJsonObject
 import eu.openanalytics.laiki.api.LaikiMutableJsonObject
 import eu.openanalytics.laiki.api.LaikiValidationException
+import tools.jackson.databind.annotation.JsonDeserialize
 
 @JsonDeserialize(using = LaikiJsonObjectDeserializer::class)
 internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private val path: String) : Map<String, Any> by mapie, LaikiJsonObject {

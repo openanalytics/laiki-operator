@@ -20,12 +20,6 @@
  */
 package eu.openanalytics.laiki.internal
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.PropertyNamingStrategies
-import com.fasterxml.jackson.databind.module.SimpleModule
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
-import com.fasterxml.jackson.module.kotlin.readValue
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import eu.openanalytics.laiki.api.Laiki
 import eu.openanalytics.laiki.api.LaikiInternalException
 import eu.openanalytics.laiki.api.LaikiJsonList
@@ -46,6 +40,12 @@ import eu.openanalytics.laiki.internal.json.LaikiMutableJsonObjectImpl
 import eu.openanalytics.laiki.internal.runner.DeployerRunner
 import eu.openanalytics.laiki.internal.runner.PreProcessorRunner
 import eu.openanalytics.laiki.internal.runner.WorkflowRunner
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.PropertyNamingStrategies
+import tools.jackson.databind.module.SimpleModule
+import tools.jackson.dataformat.yaml.YAMLMapper
+import tools.jackson.module.kotlin.kotlinModule
+import tools.jackson.module.kotlin.readValue
 import java.util.*
 
 class LaikiImpl : Laiki {
@@ -130,14 +130,15 @@ class LaikiImpl : Laiki {
     companion object {
 
         fun createObjectMapper(): ObjectMapper {
-            val objectMapper: ObjectMapper = ObjectMapper(YAMLFactory())
-            objectMapper.registerKotlinModule()
-            objectMapper.setPropertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
             val module = SimpleModule()
             module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
             module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
-            objectMapper.registerModule(module)
-            return objectMapper
+
+            return YAMLMapper.builder()
+                .addModule(kotlinModule())
+                .propertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
+                .addModule(module)
+                .build();
         }
 
     }

@@ -3,7 +3,6 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>laiki-modules</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
 
     <parent>
         <groupId>eu.openanalytics</groupId>
@@ -12,9 +11,9 @@
     </parent>
 
     <properties>
-        <jackson.version>2.17.2</jackson.version>
-        <okhttp.version>4.12.0</okhttp.version>
-        <version.fabric8.client>6.10.0</version.fabric8.client>
+        <jackson.version>3.2.1</jackson.version>
+        <okhttp.version>5.4.0</okhttp.version>
+        <fabric8-client.version>7.8.0</fabric8-client.version>
     </properties>
 
     <dependencies>
@@ -53,24 +52,24 @@
             <version>${kotlin.logging.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <groupId>tools.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr353</artifactId>
             <version>${jackson.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.fasterxml.jackson.module</groupId>
+            <groupId>tools.jackson.module</groupId>
             <artifactId>jackson-module-kotlin</artifactId>
             <version>${jackson.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.fasterxml.jackson.dataformat</groupId>
+            <groupId>tools.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-yaml</artifactId>
             <version>${jackson.version}</version>
         </dependency>
         <dependency>
             <groupId>io.fabric8</groupId>
             <artifactId>kubernetes-client</artifactId>
-            <version>${version.fabric8.client}</version>
+            <version>${fabric8-client.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.squareup.okhttp3</groupId>
@@ -80,7 +79,17 @@
                     <groupId>com.squareup.okhttp3</groupId>
                     <artifactId>logging-interceptor</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>io.fabric8</groupId>
+                    <!-- spellchecker:ignore-next-line -->
+                    <artifactId>kubernetes-httpclient-vertx</artifactId>
+                </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.fabric8</groupId>
+            <artifactId>kubernetes-httpclient-okhttp</artifactId>
+            <version>${fabric8-client.version}</version>
         </dependency>
         <dependency>
             <groupId>eu.openanalytics</groupId>

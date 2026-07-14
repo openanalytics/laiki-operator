@@ -20,7 +20,6 @@
  */
 package eu.openanalytics.laiki.modules.shinyproxy.deployers
 
-import com.fasterxml.jackson.module.kotlin.convertValue
 import eu.openanalytics.laiki.api.LaikiDeployer
 import eu.openanalytics.laiki.api.LaikiInternalException
 import eu.openanalytics.laiki.api.LaikiJsonObject
@@ -31,6 +30,7 @@ import eu.openanalytics.laiki.modules.shinyproxy.targets.ShinyProxyTarget
 import eu.openanalytics.laiki.modules.support.k8s
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource
 import io.fabric8.kubernetes.api.model.GenericKubernetesResourceBuilder
+import tools.jackson.module.kotlin.convertValue
 import java.time.OffsetDateTime
 
 class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {

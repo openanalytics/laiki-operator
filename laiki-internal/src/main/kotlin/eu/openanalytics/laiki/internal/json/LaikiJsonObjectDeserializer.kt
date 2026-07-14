@@ -20,16 +20,17 @@
  */
 package eu.openanalytics.laiki.internal.json
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.core.JsonParser
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
+
 
 internal class LaikiJsonObjectDeserializer : StdDeserializer<LaikiJsonObjectImpl>(LaikiJsonObjectImpl::class.java) {
 
     override fun deserialize(jsonParser: JsonParser, deserializationContext: DeserializationContext): LaikiJsonObjectImpl {
-        val node = jsonParser.codec.readValue(jsonParser, object : TypeReference<LinkedHashMap<String, Any>>() {})
-        return LaikiJsonObjectImpl(node, jsonParser.parsingContext.pathAsPointer().toString())
+        val node = deserializationContext.readValue(jsonParser, object : TypeReference<LinkedHashMap<String, Any>>() {})
+        return LaikiJsonObjectImpl(node, jsonParser.streamReadContext().pathAsPointer().toString())
     }
 
 }

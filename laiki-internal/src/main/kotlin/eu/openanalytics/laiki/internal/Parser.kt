@@ -20,14 +20,6 @@
  */
 package eu.openanalytics.laiki.internal
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.PropertyNamingStrategies
-import com.fasterxml.jackson.databind.exc.MismatchedInputException
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException
-import com.fasterxml.jackson.databind.module.SimpleModule
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
-import com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import eu.openanalytics.laiki.api.LaikiPreProcessor
 import eu.openanalytics.laiki.api.LaikiPreProcessorConfig
 import eu.openanalytics.laiki.api.LaikiPreProcessorConfigMetadata
@@ -49,6 +41,8 @@ import eu.openanalytics.laiki.internal.json.LaikiJsonObjectDeserializer
 import org.apache.commons.io.FileUtils
 import org.apache.commons.io.filefilter.DirectoryFileFilter
 import org.apache.commons.io.filefilter.RegexFileFilter
+import tools.jackson.databind.exc.MismatchedInputException
+import tools.jackson.databind.exc.UnrecognizedPropertyException
 import java.io.File
 
 class Parser(private val container: Container) {
@@ -80,8 +74,6 @@ class Parser(private val container: Container) {
             objectMapper.readValue(file, LaikiResourceDto::class.java)
         } catch (e: UnrecognizedPropertyException) {
             return Result.validationError("Error parsing file: '${file.path}', found unrecognized property: ${e.propertyName}")
-        } catch (e: MissingKotlinParameterException) {
-            return Result.validationError("Error parsing file: '${file.path}', required property '${e.path.last().fieldName}' missing")
         } catch (e: MismatchedInputException) {
             return Result.validationError("Error parsing file: '${file.path}', invalid input")
         }
