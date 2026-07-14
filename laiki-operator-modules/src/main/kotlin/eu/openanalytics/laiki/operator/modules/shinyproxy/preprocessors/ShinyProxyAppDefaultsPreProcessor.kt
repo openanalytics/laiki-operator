@@ -1,0 +1,109 @@
+/*
+ * laiki-operator-modules
+ *
+ * Copyright (C) 2024-2026 Open Analytics
+ *
+ * ===========================================================================
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the Apache License as published by
+ * The Apache Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * Apache License for more details.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/>
+ */
+package eu.openanalytics.laiki.operator.modules.shinyproxy.preprocessors
+
+import eu.openanalytics.laiki.operator.api.CT
+import eu.openanalytics.laiki.operator.api.LaikiInternalException
+import eu.openanalytics.laiki.operator.api.LaikiJsonList
+import eu.openanalytics.laiki.operator.api.LaikiJsonObject
+import eu.openanalytics.laiki.operator.api.LaikiMutableJsonObject
+import eu.openanalytics.laiki.operator.api.LaikiPreProcessor
+import eu.openanalytics.laiki.operator.api.LaikiPreProcessorConfig
+import eu.openanalytics.laiki.operator.api.LaikiResource
+import eu.openanalytics.laiki.operator.api.LaikiSpec
+import eu.openanalytics.laiki.operator.api.laiki
+import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
+
+class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< ShinyProxyAppDefaultsPreProcessor>(), "ShinyProxyAppDefaultsPreProcessor") {
+
+    override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> = runCatching {
+        val result = resource.spec.getSpec().toMutable()
+
+        for (preProcessorConfig in preProcessorConfigs) {
+            process(result, preProcessorConfig.spec.getSpec().toMutable())
+        }
+
+        return Result.success(ShinyProxyApp(LaikiSpec(result), resource.metadata))
+    }
+
+    private fun process(resource: LaikiMutableJsonObject, spec: LaikiJsonObject) {
+        val fallback = spec.getObjectOrNull("fallback")
+        if (fallback != null) {
+            for (key in fallback.keys) {
+                if (!resource.containsKey(key)) {
+                    resource.replace(key, fallback[key]!!)
+                }
+            }
+        }
+        val override = spec.getObjectOrNull("override")
+        if (override != null) {
+            for (key in override.keys) {
+                resource.replace(key, override[key]!!)
+            }
+        }
+        val append = spec.getObjectOrNull("append")
+        if (append != null) {
+            for (key in append.keys) {
+                if (!resource.containsKey(key)) {
+                    resource.replace(key, append[key]!!)
+                } else {
+                    val replacement = if (key.replace("-", "").lowercase().equals("kubernetespodpatches")) {
+                        mergePatches(resource.getStringOrNull(key), append.getStringOrError(key))
+                    } else if (append.isObject(key)) {
+                        mergeObjects(resource.getObjectOrNull(key), append.getObjectOrError(key))
+                    } else {
+                        getAsList(resource, key) +  getAsList(append, key)
+                    }
+                    resource.replace(key, replacement)
+                }
+            }
+        }
+    }
+
+    private fun mergeObjects(object1: LaikiJsonObject?, object2: LaikiJsonObject): LaikiJsonObject {
+        if (object1 == null) {
+            return object2
+        }
+        return laiki.createMutableJsonObject(object1 + object2)
+    }
+
+    private fun mergePatches(patch1: String?, patch2: String): String {
+        val patch1Parsed = if (patch1 != null) {
+            laiki.parseJsonPatch(patch1)
+        } else {
+            listOf()
+        }
+        val result = patch1Parsed + laiki.parseJsonPatch(patch2)
+        return laiki.writeJson(result)
+    }
+
+    private fun getAsList(data: LaikiJsonObject, key: String): LaikiJsonList<Any> {
+        return if (data.isString(key)) {
+            laiki.createJsonList(listOf(data.getStringOrError(key)))
+        } else if (data.isList(key)) {
+            data.getListOrError(key)
+        } else {
+            throw LaikiInternalException("oops")
+        }
+    }
+
+
+}

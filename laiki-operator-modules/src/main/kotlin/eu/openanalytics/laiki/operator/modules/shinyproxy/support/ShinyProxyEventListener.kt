@@ -1,0 +1,92 @@
+/*
+ * laiki-operator-modules
+ *
+ * Copyright (C) 2024-2026 Open Analytics
+ *
+ * ===========================================================================
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the Apache License as published by
+ * The Apache Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * Apache License for more details.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/>
+ */
+package eu.openanalytics.laiki.operator.modules.shinyproxy.support
+
+import eu.openanalytics.laiki.operator.modules.LaikiModules
+import eu.openanalytics.laiki.operator.modules.shinyproxy.deployers.ShinyProxyDeployer
+import eu.openanalytics.laiki.operator.modules.shinyproxy.targets.ShinyProxyTarget
+import eu.openanalytics.laiki.operator.modules.support.k8s
+import io.fabric8.kubernetes.api.model.Event
+import io.fabric8.kubernetes.api.model.ObjectReferenceBuilder
+import io.fabric8.kubernetes.client.informers.ResourceEventHandler
+import io.fabric8.kubernetes.client.informers.SharedIndexInformer
+import kotlinx.coroutines.CompletableDeferred
+import java.time.OffsetDateTime
+
+class ShinyProxyEventListener(target: ShinyProxyTarget, private val hash: String, lastDeployment: ShinyProxyDeployer.NewDeployment) : AutoCloseable {
+
+    data class DeploymentStatus(val time: OffsetDateTime, val ready: Boolean, val failureMessage: String? = null)
+
+    private val deploymentTime: OffsetDateTime = lastDeployment.timestamp
+    private val newRevision: Int = lastDeployment.revision
+    private val instanceCreation = CompletableDeferred<OffsetDateTime>()
+    private val deploymentFuture = CompletableDeferred<DeploymentStatus>()
+
+    private val informer: SharedIndexInformer<Event>
+
+    init {
+        informer = LaikiModules.k8sClient.v1().events().inNamespace(target.metadata.namespace)
+            .withInvolvedObject(
+                ObjectReferenceBuilder()
+                    .withKind("ShinyProxy")
+                    .withApiVersion("openanalytics.eu/v1")
+                    .withName(target.metadata.name).build()
+            )
+            .inform(EventHandler())
+    }
+
+    suspend fun awaitInstanceCreation(): OffsetDateTime {
+        return instanceCreation.await()
+    }
+
+    suspend fun awaitDeployCompleted(): DeploymentStatus {
+        return deploymentFuture.await()
+    }
+
+    override fun close() {
+        informer.close()
+    }
+
+    private inner class EventHandler : ResourceEventHandler<Event> {
+        override fun onAdd(event: Event) {
+            val eventTime = k8s.parseTimestamp(event.eventTime)
+            if (event.metadata.labels.get("openanalytics.eu/sp-instance") == hash &&
+                event.metadata.labels.get("openanalytics.eu/sp-instance-revision")?.toInt() == newRevision) {
+                if (eventTime <= deploymentTime) {
+                    // this is a new deployment of this config -> events must be newer than startTime
+                    return
+                }
+                when (event.action) {
+                    "StartingNewInstance" -> instanceCreation.complete(eventTime)
+                    "InstanceReady" -> deploymentFuture.complete(DeploymentStatus(eventTime, true))
+                    "StartingNewInstanceFailed" -> deploymentFuture.complete(DeploymentStatus(eventTime, false, event.message))
+                }
+            }
+        }
+
+        override fun onUpdate(oldObj: Event, newObj: Event) {
+        }
+
+        override fun onDelete(obj: Event, deletedFinalStateUnknown: Boolean) {
+        }
+    }
+
+}
