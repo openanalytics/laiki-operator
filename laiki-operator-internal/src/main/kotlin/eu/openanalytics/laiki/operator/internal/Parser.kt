@@ -109,7 +109,7 @@ class Parser(private val container: Container) {
 
     private fun parseTarget(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
         val targetType = dto.laikiMetadata.targetType ?: return Result.error("TargetType cannot be null")
-        val type = container.getTargetType(targetType) ?: return Result.error("Unknown target-type: '${targetType}'")
+        val type = container.getTargetType(targetType) ?: return Result.validationError("Unknown target-type: '${targetType}'")
         val name = dto.laikiMetadata.name ?: return Result.validationError("Property 'laiki-metadata.name' missing")
         val namespace = dto.laikiMetadata.namespace ?: return Result.validationError("Property 'laiki-metadata.namespace' missing")
         val metadata = LaikiTargetMetadata(type, dto.laikiMetadata.targetType, file.path, name, namespace)
@@ -130,7 +130,7 @@ class Parser(private val container: Container) {
     }
 
     private fun parsePreProcessorConfig(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
-        val preProcessorName = dto.laikiMetadata.preProcessorName ?: return Result.error("PreProcessorNamecannot be null")
+        val preProcessorName = dto.laikiMetadata.preProcessorName ?: return Result.error("PreProcessorName cannot be null")
         val preProcessor = container.getPreProcessor(preProcessorName) ?: return Result.validationError("Unknown pre-processor-name: '${preProcessorName}'")
         if (dto.laikiMetadata.namespace != null) {
             return Result.validationError("a pre-processor-config should not specify 'laiki-metadata.namespace'")

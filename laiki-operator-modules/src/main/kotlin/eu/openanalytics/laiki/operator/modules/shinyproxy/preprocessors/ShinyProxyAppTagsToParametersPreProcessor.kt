@@ -27,8 +27,8 @@ import eu.openanalytics.laiki.operator.api.LaikiPreProcessorConfig
 import eu.openanalytics.laiki.operator.api.LaikiResource
 import eu.openanalytics.laiki.operator.api.LaikiSpec
 import eu.openanalytics.laiki.operator.api.assertType
-import eu.openanalytics.laiki.operator.api.error
 import eu.openanalytics.laiki.operator.api.laiki
+import eu.openanalytics.laiki.operator.api.validationError
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 import eu.openanalytics.laiki.operator.modules.shinyproxy.support.parseDockerImage
 
@@ -41,12 +41,12 @@ class ShinyProxyAppTagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyAp
         }
 
         if (!result.containsKey("container-image")) {
-            return Result.error("Using container-tags requires container-image")
+            return Result.validationError("Using container-tags requires container-image")
         }
 
         val parsedImage = parseDockerImage(result.getStringOrError("container-image"))
         if (parsedImage.tag != null || parsedImage.digest != null) {
-            return Result.error("Using container-tags requires that 'container-image' does not contain a tag or digest")
+            return Result.validationError("Using container-tags requires that 'container-image' does not contain a tag or digest")
         }
 
         val containerTags = result.getObjectOrError("container-tags")

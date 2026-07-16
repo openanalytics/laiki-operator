@@ -21,7 +21,6 @@
 package eu.openanalytics.laiki.operator.modules.shinyproxy.preprocessors
 
 import eu.openanalytics.laiki.operator.api.CT
-import eu.openanalytics.laiki.operator.api.LaikiInternalException
 import eu.openanalytics.laiki.operator.api.LaikiJsonList
 import eu.openanalytics.laiki.operator.api.LaikiJsonObject
 import eu.openanalytics.laiki.operator.api.LaikiMutableJsonObject
@@ -29,6 +28,7 @@ import eu.openanalytics.laiki.operator.api.LaikiPreProcessor
 import eu.openanalytics.laiki.operator.api.LaikiPreProcessorConfig
 import eu.openanalytics.laiki.operator.api.LaikiResource
 import eu.openanalytics.laiki.operator.api.LaikiSpec
+import eu.openanalytics.laiki.operator.api.LaikiValidationException
 import eu.openanalytics.laiki.operator.api.laiki
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 
@@ -62,10 +62,13 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< S
         val append = spec.getObjectOrNull("append")
         if (append != null) {
             for (key in append.keys) {
+                if (append[key] == null) {
+                    continue
+                }
                 if (!resource.containsKey(key)) {
                     resource.replace(key, append[key]!!)
                 } else {
-                    val replacement = if (key.replace("-", "").lowercase().equals("kubernetespodpatches")) {
+                    val replacement = if (key.replace("-", "").lowercase().equals("kubernetespodpatches")) { // TODO
                         mergePatches(resource.getStringOrNull(key), append.getStringOrError(key))
                     } else if (append.isObject(key)) {
                         mergeObjects(resource.getObjectOrNull(key), append.getObjectOrError(key))
@@ -101,7 +104,7 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< S
         } else if (data.isList(key)) {
             data.getListOrError(key)
         } else {
-            throw LaikiInternalException("oops")
+            throw LaikiValidationException("Property '${data.path()}/$key' should be a string or list")
         }
     }
 
