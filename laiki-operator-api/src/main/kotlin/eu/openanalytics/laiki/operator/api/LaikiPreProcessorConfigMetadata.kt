@@ -20,4 +20,13 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Metadata describing when a pre-processor configuration should be applied.
+ *
+ * @param preProcessorType The type of pre-processor this configuration is for
+ * @param name The name of this configuration
+ * @param targetName The target name this configuration applies to, or null to apply to all targets
+ * @param targetNamespace The target namespace this configuration applies to, or null to apply to all target namespaces
+ * @param src Information about where this configuration originated
+ */
 data class LaikiPreProcessorConfigMetadata(val preProcessorType: Type<out LaikiPreProcessor<out LaikiResource>>, val name: String, val targetName: String?, val targetNamespace: String?, val src: LaikiSource)

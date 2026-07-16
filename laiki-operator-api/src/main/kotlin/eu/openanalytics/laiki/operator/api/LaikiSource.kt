@@ -20,8 +20,26 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Describes the source location and context of a resource or target.
+ *
+ * Provides information about where a resource or target originated from, including the file path,
+ * resource type, and workflow that processed it. This is used for logging and error reporting.
+ *
+ * @param file The file path where this resource originated, or null if not from a file
+ * @param resourceType The type of resource, or null if not known
+ * @param workflow The name of the workflow that processed this resource, or null if not processed
+ */
 data class LaikiSource(val file: String? = null, val resourceType: String? = null, val workflow: String? = null) {
 
+    /**
+     * Returns a human-readable location string for this source.
+     *
+     * If a file is available, returns a file URL (e.g., "file:///path/to/file.yaml").
+     * Otherwise returns "unknown location".
+     *
+     * @return A string describing the source location
+     */
     fun location(): String {
         if (file != null) {
             return "file://${file}"
@@ -29,6 +47,13 @@ data class LaikiSource(val file: String? = null, val resourceType: String? = nul
         return "unknown location"
     }
 
+    /**
+     * Returns a string representation of this source for debugging and logging.
+     *
+     * Includes the location, resource type (if available), and workflow name (if available).
+     *
+     * @return A string describing this source in a human-readable format
+     */
     override fun toString(): String {
         var res = "location: '${location()}'"
         if (resourceType != null) {

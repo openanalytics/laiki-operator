@@ -20,12 +20,41 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Interface for bootstrapping Laiki modules during startup.
+ *
+ * Modules implement this interface to register their functionality with Laiki.
+ * The bootstrap method receives a [LaikiContainer] that can be used to register
+ * resource types, target types, workflows, deployers, and pre-processors.
+ *
+ * @see LaikiContainer Registration point for module functionality
+ */
 interface LaikiModuleBootstrap {
 
+    /**
+     * Bootstraps the module by registering its functionality with Laiki.
+     *
+     * This is called during Laiki startup, before resource parsing begins.
+     * Use the container to register all types, workflows, and deployers
+     * that this module provides.
+     *
+     * @param laikiContainer The container to register components with
+     */
     fun bootstrap(laikiContainer: LaikiContainer)
 
+    /**
+     * Closes the module and releases any resources.
+     *
+     * This is called during Laiki shutdown to allow modules to clean up.
+     * The default implementation does nothing.
+     */
     fun close() {}
 
+    /**
+     * Returns the name of this module.
+     *
+     * @return The module name, used for logging
+     */
     fun name(): String
 
 }

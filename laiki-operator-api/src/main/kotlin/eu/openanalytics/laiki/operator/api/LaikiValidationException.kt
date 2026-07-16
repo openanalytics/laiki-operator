@@ -20,4 +20,13 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Exception thrown when input validation fails.
+ *
+ * Use this exception to indicate that the input configuration is invalid
+ * or does not meet expected constraints.
+ *
+ * @param msg The exception message
+ * @param cause The underlying cause, if any
+ */
 class LaikiValidationException(msg: String, cause: Throwable? = null) : LaikiException(msg, cause)

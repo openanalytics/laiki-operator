@@ -20,6 +20,17 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Asserts that all elements in the list are of the specified type.
+ *
+ * If any element is not of the expected type, a [LaikiValidationException] is thrown
+ * with details about which index contains the invalid type.
+ *
+ * @param T The expected element type
+ * @param humanFriendlyType A human-readable description of the expected type
+ * @return The same list, cast to the expected type
+ * @throws LaikiValidationException if any element is not of the expected type
+ */
 @Suppress("UNCHECKED_CAST")
 inline fun <reified T> LaikiJsonList<*>.assertType(humanFriendlyType: String): LaikiJsonList<T> {
     for ((idx, element) in this.withIndex()) {
@@ -30,6 +41,17 @@ inline fun <reified T> LaikiJsonList<*>.assertType(humanFriendlyType: String): L
     return this as LaikiJsonList<T>
 }
 
+/**
+ * Asserts that all elements in the mutable list are of the specified type.
+ *
+ * If any element is not of the expected type, a [LaikiValidationException] is thrown
+ * with details about which index contains the invalid type.
+ *
+ * @param T The expected element type
+ * @param humanFriendlyType A human-readable description of the expected type
+ * @return The same list, cast to the expected type
+ * @throws LaikiValidationException if any element is not of the expected type
+ */
 @Suppress("UNCHECKED_CAST")
 inline fun <reified T> LaikiMutableJsonList<*>.assertType(humanFriendlyType: String): LaikiMutableJsonList<T> {
     for ((idx, element) in this.withIndex()) {

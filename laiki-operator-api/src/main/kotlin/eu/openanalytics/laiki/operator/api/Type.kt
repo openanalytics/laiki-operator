@@ -20,8 +20,23 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * A type descriptor for Kubernetes-style type references.
+ *
+ * Used to reference types by their fully qualified class name.
+ *
+ * @param name The fully qualified class name of the type
+ */
 data class Type<T>(val name: String)
 
+/**
+ * Creates a [Type] instance for the reified type parameter.
+ *
+ * This is a convenience function for creating type references without
+ * needing to explicitly specify the type when the compiler can infer it.
+ *
+ * @return A [Type] instance for the reified type T
+ */
 // short for CreateType
 inline fun <reified T> CT(): Type<T> {
     return Type(T::class.java.name)

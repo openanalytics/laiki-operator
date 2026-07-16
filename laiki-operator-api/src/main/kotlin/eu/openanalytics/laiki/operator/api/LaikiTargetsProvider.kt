@@ -20,8 +20,21 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Provides access to a collection of targets of a specific type.
+ *
+ * This interface is used internally by Laiki to retrieve target collections.
+ * TargetsProvider instances are created for each target type during the workflow execution.
+ *
+ * @param T The type of targets provided by this provider
+ */
 interface LaikiTargetsProvider<T : LaikiTarget> {
 
+    /**
+     * Returns the collection of targets of type T, or null if no targets exist.
+     *
+     * @return A [LaikiTargets] collection or null if no targets of this type exist
+     */
     fun getTargets(): LaikiTargets<T>?
 
 }

@@ -20,4 +20,16 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Base class for all resources in Laiki.
+ *
+ * Resources represent the input configuration that Laiki processes (e.g., Shiny app definitions,
+ * Crane report specifications). Each resource has metadata describing its source and a spec
+ * containing its configuration data.
+ *
+ * Subclass this to define custom resource types for different input configurations.
+ *
+ * @param metadata Metadata describing the resource's source and identifiers
+ * @param spec The configuration spec for this resource
+ */
 abstract class LaikiResource(val metadata: LaikiResourceMetadata, val spec: LaikiSpec)

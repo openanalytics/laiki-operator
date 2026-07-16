@@ -20,8 +20,24 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Wraps the configuration spec for a resource or target.
+ *
+ * Provides access to the JSON spec data for a resource or target. The spec is wrapped
+ * in an optional since not all resources/targets require a spec.
+ *
+ * @param spec The underlying JSON object containing the configuration, or null if no spec exists
+ */
 class LaikiSpec(private val spec: LaikiJsonObject?) {
 
+    /**
+     * Returns the configuration spec as a [LaikiJsonObject].
+     *
+     * If no spec is defined, throws a [LaikiValidationException].
+     *
+     * @return The configuration spec as a [LaikiJsonObject]
+     * @throws LaikiValidationException if the spec is null
+     */
     fun getSpec(): LaikiJsonObject {
         if (spec == null) {
             throw LaikiValidationException("this object requires a non-empty spec")

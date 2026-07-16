@@ -20,6 +20,15 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Metadata describing a target's identity and source.
+ *
+ * @param type The type of this target
+ * @param targetType The string representation of the target type
+ * @param src The source file path or other identifier
+ * @param name The name of this target
+ * @param namespace The namespace for this target
+ */
 data class LaikiTargetMetadata(val type: Type<out LaikiTarget>,
                                val targetType: String,
                                val src: String,

@@ -20,4 +20,15 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Base class for all targets in Laiki.
+ *
+ * Targets represent the end-state resources that Laiki deploys (e.g., ShinyProxy apps, Crane reports).
+ * Each target has metadata describing its identity and a spec containing its configuration.
+ *
+ * Subclass this to define custom target types for different deployment scenarios.
+ *
+ * @param metadata Metadata describing the target's identity and source
+ * @param spec The configuration spec for this target
+ */
 abstract class LaikiTarget(val metadata: LaikiTargetMetadata, val spec: LaikiSpec)
