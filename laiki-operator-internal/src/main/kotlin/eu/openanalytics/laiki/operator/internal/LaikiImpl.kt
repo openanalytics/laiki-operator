@@ -48,34 +48,86 @@ import tools.jackson.module.kotlin.kotlinModule
 import tools.jackson.module.kotlin.readValue
 import java.util.*
 
+/**
+ * Internal implementation of the [Laiki] interface.
+ *
+ * This class provides the core functionality for Laiki's operation, including JSON object creation,
+ * workflow execution, and module management. It serves as the bridge between the public API and
+ * internal implementation details.
+ *
+ * @see Laiki The public interface this class implements
+ */
 class LaikiImpl : Laiki {
 
     private val objectMapper = createObjectMapper()
 
+    /**
+     * Creates an immutable JSON object from the provided data.
+     *
+     * @param data The map containing key-value pairs for the JSON object
+     * @return A [LaikiJsonObject] instance wrapping the provided data
+     */
     override fun createJsonObject(data: Map<String, Any>): LaikiJsonObject {
         return LaikiJsonObjectImpl(data, "runtime")
     }
 
+    /**
+     * Creates an immutable JSON list from the provided data.
+     *
+     * @param data The list containing elements for the JSON list
+     * @return A [LaikiJsonList] instance wrapping the provided data
+     */
     override fun <T> createJsonList(data: List<T>): LaikiJsonList<T> {
         return LaikiJsonListImpl(data, "runtime")
     }
 
+    /**
+     * Creates a mutable JSON object from the provided data.
+     *
+     * @param data The map containing key-value pairs for the JSON object
+     * @return A [LaikiMutableJsonObject] instance wrapping the provided data
+     */
     override fun createMutableJsonObject(data: Map<String, Any>): LaikiMutableJsonObject {
         return LaikiMutableJsonObjectImpl(HashMap(data), "runtime")
     }
 
+    /**
+     * Creates a mutable JSON list from the provided data.
+     *
+     * @param data The list containing elements for the JSON list
+     * @return A [LaikiMutableJsonList] instance wrapping the provided data
+     */
     override fun <T> createMutableJsonList(data: List<T>): LaikiMutableJsonList<T> {
         return LaikiMutableJsonListImpl(ArrayList(data), "runtime")
     }
 
+    /**
+     * Parses a JSON patch string into a list of JSON objects.
+     *
+     * @param json The JSON patch string to parse
+     * @return A [LaikiJsonList] containing [LaikiJsonObject] elements representing the patch operations
+     */
     override fun parseJsonPatch(json: String): LaikiJsonList<LaikiJsonObject> {
         return objectMapper.readValue<List<Map<String, String>>>(json) as LaikiJsonList<LaikiJsonObject>
     }
 
+    /**
+     * Serializes the given data object to a JSON string.
+     *
+     * @param data The object to serialize to JSON
+     * @return A JSON string representation of the provided data
+     */
     override fun writeJson(data: Any): String {
         return objectMapper.writeValueAsString(data)
     }
 
+    /**
+     * Executes the main Laiki workflow: parsing input, preprocessing resources,
+     * running workflows, and deploying targets.
+     *
+     * This is the main entry point for Laiki operation. It orchestrates the
+     * complete lifecycle from reading configuration to deploying resources.
+     */
     override suspend fun run() {
         laiki.output.stage("Stage 1: bootstrapping modules")
         val moduleBootstraps = ServiceLoader.load(LaikiModuleBootstrap::class.java)
@@ -127,20 +179,26 @@ class LaikiImpl : Laiki {
     val outputImpl = LaikiOutputImpl()
     override val output: LaikiOutput = outputImpl
 
-    companion object {
+    /**
+     * Creates and configures the YAML object mapper for parsing and serializing YAML content.
+     *
+     * The mapper is configured with:
+     * - Koltin module support for Kotlin specific features
+     * - KEBAB_CASE property naming strategy
+     * - Custom deserializers for [LaikiJsonObject] and [LaikiJsonList] types
+     *
+     * @return An initialized ObjectMapper instance
+     */
+    fun createObjectMapper(): ObjectMapper {
+        val module = SimpleModule()
+        module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
+        module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
 
-        fun createObjectMapper(): ObjectMapper {
-            val module = SimpleModule()
-            module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
-            module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
-
-            return YAMLMapper.builder()
-                .addModule(kotlinModule())
-                .propertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
-                .addModule(module)
-                .build();
-        }
-
+        return YAMLMapper.builder()
+            .addModule(kotlinModule())
+            .propertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
+            .addModule(module)
+            .build();
     }
 
 }

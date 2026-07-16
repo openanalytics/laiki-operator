@@ -29,8 +29,28 @@ import eu.openanalytics.laiki.operator.internal.Container
 import eu.openanalytics.laiki.operator.internal.Resources
 import eu.openanalytics.laiki.operator.internal.Targets
 
+/**
+ * Executes workflows for all registered resource-target type combinations.
+ *
+ * Orchestrates workflow execution across all resources and targets that have
+ * registered workflows. It iterates through all resource types, all target types,
+ * and runs each registered workflow for matching combinations.
+ *
+ * @param container The container containing workflow configurations
+ */
 class WorkflowRunner(private val container: Container) {
 
+    /**
+     * Runs all registered workflows for the given resources and targets.
+     *
+     * Iterates through all resource types and target types, then executes all
+     * workflows registered for each resource-target pair. Workflows create new
+     * targets based on resources, which are stored in the targets registry.
+     *
+     * @param resources The resources to process
+     * @param targets The targets available for workflow output
+     * @return A [Result] indicating success or containing error information
+     */
     fun run(resources: Resources, targets: Targets) = runCatching {
         for (resourceType in container.getResourceTypes()) {
             for (targetType in container.getTargetTypes()) {
@@ -39,6 +59,21 @@ class WorkflowRunner(private val container: Container) {
         }
     }
 
+    /**
+     * Executes workflows for a specific resource-target type combination.
+     *
+     * For each workflow registered for the given types, processes all resources
+     * of the resource type using all targets of the target type. Workflows can
+     * create new targets based on the resources they receive.
+     *
+     * @param resourceType The resource type to process
+     * @param targetTypeName The human-readable name of the target type
+     * @param targetType The target type to use
+     * @param container The container for accessing workflow and target data
+     * @param resources The resources to process
+     * @param targets The targets available for workflow output
+     * @return A [Result] indicating success or containing error information
+     */
     private fun <R : LaikiResource, T : LaikiTarget> runWorkflow(resourceType: Type<R>,
                                                                  targetTypeName: String,
                                                                  targetType: Type<T>,

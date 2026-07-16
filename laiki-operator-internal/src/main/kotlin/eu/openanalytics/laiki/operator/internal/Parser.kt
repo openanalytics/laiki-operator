@@ -42,6 +42,14 @@ import tools.jackson.databind.exc.MismatchedInputException
 import tools.jackson.databind.exc.UnrecognizedPropertyException
 import java.io.File
 
+/**
+ * Parses YAML input files and populates the container with resources, targets, and pre-processor configurations.
+ *
+ * The parser reads YAML files from the "input" directory and extracts configuration based on
+ * the metadata fields specified in each file. Files can contain one of: resources, targets, or pre-processor configurations.
+ *
+ * @param container The container to populate with parsed configuration
+ */
 class Parser(private val container: Container) {
 
     private val objectMapper = LaikiImpl.createObjectMapper()
@@ -50,6 +58,14 @@ class Parser(private val container: Container) {
         container.resources.init(container.getResourceTypes())
     }
 
+    /**
+     * Parses all YAML files in the input directory and populates the container.
+     *
+     * Reads files matching the pattern `*.yml` or `*.yaml`, determines their type
+     * based on metadata fields, and delegates to the appropriate parsing method.
+     *
+     * @return A [Result] indicating success or containing error information
+     */
     fun parse() = runCatching {
         val dir = File("input")
         val files = FileUtils.listFiles(dir, RegexFileFilter("^.*\\.(yml|yaml)$"), DirectoryFileFilter.DIRECTORY)
@@ -66,6 +82,12 @@ class Parser(private val container: Container) {
         }
     }
 
+    /**
+     * Reads and parses a YAML file into a DTO.
+     *
+     * @param file The file to read
+     * @return A [Result] containing the parsed DTO or an error message
+     */
     private fun readFile(file: File): Result<LaikiResourceDto> {
         val dto = try {
             objectMapper.readValue(file, LaikiResourceDto::class.java)
@@ -87,6 +109,13 @@ class Parser(private val container: Container) {
         return Result.success(dto)
     }
 
+    /**
+     * Parses a file as a resource configuration and adds it to the container.
+     *
+     * @param dto The DTO containing the parsed YAML content
+     * @param file The source file
+     * @return A [Result] indicating success or containing error information
+     */
     private fun parseResource(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
         val resourceType = dto.laikiMetadata.resourceType ?: return Result.error("ResourceType cannot be null")
         val type = container.getResourceType(resourceType) ?: return Result.validationError("Unknown resource-type: '${resourceType}'")
@@ -102,11 +131,26 @@ class Parser(private val container: Container) {
         return container.resources.add(type, resource)
     }
 
+    /**
+     * Creates a resource instance using the registered factory for the given type.
+     *
+     * @param type The resource type
+     * @param spec The resource specification
+     * @param metadata The resource metadata
+     * @return The created resource instance
+     */
     private fun <T : LaikiResource> createResource(type: Type<T>, spec: LaikiSpec, metadata: LaikiResourceMetadata): LaikiResource {
         val factory = container.getResourceFactory(type)
         return factory(spec, metadata)
     }
 
+    /**
+     * Parses a file as a target configuration and adds it to the container.
+     *
+     * @param dto The DTO containing the parsed YAML content
+     * @param file The source file
+     * @return A [Result] indicating success or containing error information
+     */
     private fun parseTarget(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
         val targetType = dto.laikiMetadata.targetType ?: return Result.error("TargetType cannot be null")
         val type = container.getTargetType(targetType) ?: return Result.validationError("Unknown target-type: '${targetType}'")
@@ -124,11 +168,27 @@ class Parser(private val container: Container) {
         return Result.success()
     }
 
+    /**
+     * Creates a target instance using the registered factory for the given type.
+     *
+     * @param type The target type
+     * @param container The container for accessing factories
+     * @param spec The target specification
+     * @param metadata The target metadata
+     * @return The created target instance
+     */
     private fun <T : LaikiTarget> createTarget(type: Type<T>, container: Container, spec: LaikiSpec, metadata: LaikiTargetMetadata): T {
         val factory = container.getTargetFactory(type)
         return factory(spec, metadata)
     }
 
+    /**
+     * Parses a file as a pre-processor configuration and adds it to the container.
+     *
+     * @param dto The DTO containing the parsed YAML content
+     * @param file The source file
+     * @return A [Result] indicating success or containing error information
+     */
     private fun parsePreProcessorConfig(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
         val preProcessorName = dto.laikiMetadata.preProcessorName ?: return Result.error("PreProcessorName cannot be null")
         val preProcessor = container.getPreProcessor(preProcessorName) ?: return Result.validationError("Unknown pre-processor-name: '${preProcessorName}'")
@@ -146,6 +206,14 @@ class Parser(private val container: Container) {
         return Result.success()
     }
 
+    /**
+     * Creates a pre-processor configuration instance.
+     *
+     * @param type The pre-processor type
+     * @param spec The configuration specification
+     * @param metadata The configuration metadata
+     * @return The created configuration instance
+     */
     private fun <T : LaikiPreProcessor<out LaikiResource>> createPreProcessorConfig(type: Type<T>, spec: LaikiSpec, metadata: LaikiPreProcessorConfigMetadata): LaikiPreProcessorConfig<T> {
         return LaikiPreProcessorConfig<T>(metadata, spec)
     }

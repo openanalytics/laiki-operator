@@ -28,14 +28,44 @@ import eu.openanalytics.laiki.operator.api.success
 import eu.openanalytics.laiki.operator.internal.Container
 import eu.openanalytics.laiki.operator.internal.Targets
 
+/**
+ * Executes deployers for all registered target types.
+ *
+ * Deploys all targets of each registered target type by invoking the corresponding
+ * deployer. This is the final step in the Laiki workflow, where all generated
+ * targets are actually deployed to their destinations (e.g., Kubernetes, cloud infrastructure).
+ *
+ * @param container The container containing deployer configurations
+ */
 class DeployerRunner(private val container: Container) {
 
+    /**
+     * Runs deployers for all target types.
+     *
+     * Iterates through all target types and invokes the registered deployer
+     * for each target of that type. This is the final step in the Laiki workflow.
+     *
+     * @param targets The targets registry containing all created targets
+     * @return A [Result] indicating success or containing error information
+     */
     suspend fun run(targets: Targets) = runCatching {
         for (type in container.getTargetTypes().values) {
             deploy(type, container, targets).orThrow()
         }
     }
 
+    /**
+     * Deploys all targets of a specific type.
+     *
+     * Retrieves the deployer for the given target type and invokes it for each
+     * target of that type. Deployers are responsible for creating actual infrastructure
+     * resources based on the target definitions.
+     *
+     * @param type The target type to deploy
+     * @param container The container for accessing deployers and targets
+     * @param targets The targets registry containing all created targets
+     * @return A [Result] indicating success or containing error information
+     */
     private suspend fun <T : LaikiTarget> deploy(type: Type<T>, container: Container, targets: Targets): Result<Unit> = runCatching {
         val laikiTargets = targets.get(type) ?: return Result.success()
         val deployer = container.getDeployer(type) ?: return Result.error("No deployer for target type '${type.name}")

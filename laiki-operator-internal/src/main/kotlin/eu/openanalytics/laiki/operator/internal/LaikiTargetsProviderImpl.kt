@@ -25,8 +25,24 @@ import eu.openanalytics.laiki.operator.api.LaikiTargets
 import eu.openanalytics.laiki.operator.api.LaikiTargetsProvider
 import eu.openanalytics.laiki.operator.api.Type
 
+/**
+ * Internal implementation of the [LaikiTargetsProvider] interface.
+ *
+ * Provides access to a collection of targets of a specific type by delegating to
+ * the global [Targets] registry. This is used internally by workflows to retrieve
+ * existing targets when they need to work with pre-existing configuration.
+ *
+ * @param T The type of targets provided by this provider
+ * @param targets The global targets registry
+ * @param type The target type to provide
+ */
 class LaikiTargetsProviderImpl<T : LaikiTarget>(private val targets: Targets, private val type: Type<T>) : LaikiTargetsProvider<T> {
 
+    /**
+     * Returns the collection of targets of type T, or null if no targets exist.
+     *
+     * @return A [LaikiTargets] collection or null if no targets of this type exist
+     */
     override fun getTargets(): LaikiTargets<T>? {
         return targets.get(type)
     }

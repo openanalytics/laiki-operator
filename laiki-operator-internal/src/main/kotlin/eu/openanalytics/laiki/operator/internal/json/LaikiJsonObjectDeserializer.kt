@@ -26,8 +26,25 @@ import tools.jackson.databind.DeserializationContext
 import tools.jackson.databind.deser.std.StdDeserializer
 
 
+/**
+ * Jackson deserializer that converts JSON objects to [LaikiJsonObjectImpl] instances.
+ *
+ * This deserializer is registered with the Jackson ObjectMapper to automatically
+ * convert JSON objects from YAML parsing into Laiki's internal JSON object representation.
+ * It preserves the path information during deserialization for better error reporting.
+ *
+ * @see LaikiJsonObjectImpl The type this deserializer creates
+ * @see LaikiJsonObject The API interface this implementation follows
+ */
 internal class LaikiJsonObjectDeserializer : StdDeserializer<LaikiJsonObjectImpl>(LaikiJsonObjectImpl::class.java) {
 
+    /**
+     * Deserializes a JSON object into a [LaikiJsonObjectImpl] instance.
+     *
+     * @param jsonParser The parser to read JSON from
+     * @param deserializationContext The context for deserialization
+     * @return A new [LaikiJsonObjectImpl] instance
+     */
     override fun deserialize(jsonParser: JsonParser, deserializationContext: DeserializationContext): LaikiJsonObjectImpl {
         val node = deserializationContext.readValue(jsonParser, object : TypeReference<LinkedHashMap<String, Any>>() {})
         return LaikiJsonObjectImpl(node, jsonParser.streamReadContext().pathAsPointer().toString())

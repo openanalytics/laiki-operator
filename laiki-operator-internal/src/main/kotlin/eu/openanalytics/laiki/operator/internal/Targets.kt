@@ -24,10 +24,24 @@ import eu.openanalytics.laiki.operator.api.LaikiTarget
 import eu.openanalytics.laiki.operator.api.LaikiTargets
 import eu.openanalytics.laiki.operator.api.Type
 
+/**
+ * Internal registry for storing targets organized by type.
+ *
+ * Provides methods for adding targets and retrieving target collections by type.
+ * This class acts as a central store for all targets created during the parsing phase.
+ */
 class Targets {
 
     private val targets = hashMapOf<Type<out LaikiTarget>, LaikiTargetsImpl<out LaikiTarget>>()
 
+    /**
+     * Adds a target to the registry for the specified type.
+     *
+     * Creates a new target collection if one doesn't exist for this type.
+     *
+     * @param type The type of target to add
+     * @param target The target instance to add
+     */
     @Suppress("UNCHECKED_CAST")
     fun <T : LaikiTarget> add(type: Type<out LaikiTarget>, target: T) {
         var t = targets[type] as LaikiTargetsImpl<T>?
@@ -38,6 +52,12 @@ class Targets {
         t.add(target)
     }
 
+    /**
+     * Returns the target collection for the specified type.
+     *
+     * @param targetType The type of targets to retrieve
+     * @return A [LaikiTargets] collection or null if no targets of this type exist
+     */
     @Suppress("UNCHECKED_CAST")
     fun <T : LaikiTarget> get(targetType: Type<T>): LaikiTargets<T>? {
         val t = targets[targetType] ?: return null

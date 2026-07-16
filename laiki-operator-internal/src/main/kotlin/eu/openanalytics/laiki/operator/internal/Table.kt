@@ -23,7 +23,12 @@ package eu.openanalytics.laiki.operator.internal
 import eu.openanalytics.laiki.operator.api.LaikiInternalException
 import kotlin.math.max
 
-class Table(private val header: List<String>, private val groupBy: String) {
+/**
+ * Renders tabular data with consistent formatting.
+ *
+ * @param header The column headers for the table
+ * @param groupBy The column name to sort and group rows by
+ */
 
     val rows = arrayListOf<List<String>>()
 

@@ -27,8 +27,30 @@ import eu.openanalytics.laiki.operator.api.orThrow
 import eu.openanalytics.laiki.operator.internal.Container
 import eu.openanalytics.laiki.operator.internal.Resources
 
+/**
+ * Executes pre-processors for all registered resource types.
+ *
+ * Applies pre-processors to each resource based on its type. Multiple pre-processors
+ * can be registered for a single resource type, and they are executed in sequence,
+ * with each pre-processor receiving the output of the previous one. This allows
+ * for chaining of transformations and validations on resources before they are
+ * processed by workflows.
+ *
+ * @param container The container containing pre-processor configurations
+ */
 class PreProcessorRunner(private val container: Container) {
 
+    /**
+     * Runs all registered pre-processors on all resources.
+     *
+     * For each resource type, retrieves all registered pre-processors and applies them
+     * to each resource of that type. The pre-processors are executed in order, with
+     * each receiving the output of the previous pre-processor. The result is a new
+     * [Resources] instance containing all processed resources.
+     *
+     * @param resources The resources to pre-process
+     * @return A [Result] containing the pre-processed resources or an error
+     */
     fun run(resources: Resources): Result<Resources> = runCatching {
         val result = Resources()
         result.init(container.getResourceTypes())
@@ -39,6 +61,18 @@ class PreProcessorRunner(private val container: Container) {
         return Result.success(result)
     }
 
+    /**
+     * Runs pre-processors for a specific resource type on all resources of that type.
+     *
+     * For each resource of the given type, applies all pre-processors registered
+     * for that resource type in sequence. Each pre-processor receives the result
+     * of the previous pre-processor, allowing for chained transformations. Returns
+     * the final result for each resource after all pre-processors have been applied.
+     *
+     * @param type The resource type to pre-process
+     * @param resources The resources to pre-process
+     * @return A [Result] containing the pre-processed resources of type R
+     */
     private fun <R : LaikiResource> runPreProcessor(type: Type<R>, resources: Resources): Result<List<R>> = runCatching {
         val preProcessors = container.getPreProcessors(type)
         val resourcesForType = resources.get(type)

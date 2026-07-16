@@ -28,6 +28,13 @@ import tools.jackson.databind.deser.std.StdDeserializer
 
 internal class LaikiJsonListDeserializer : StdDeserializer<List<Any>>(List::class.java) {
 
+    /**
+     * Deserializes a JSON list into a [LaikiJsonListImpl] instance.
+     *
+     * @param jsonParser The parser to read JSON from
+     * @param deserializationContext The context for deserialization
+     * @return A new [LaikiJsonListImpl] instance
+     */
     override fun deserialize(jsonParser: JsonParser, deserializationContext: DeserializationContext): LaikiJsonList<Any> {
         val node = deserializationContext.readValue(jsonParser, object : TypeReference<ArrayList<Any>>() {})
         return LaikiJsonListImpl(node, jsonParser.streamReadContext().pathAsPointer().toString())

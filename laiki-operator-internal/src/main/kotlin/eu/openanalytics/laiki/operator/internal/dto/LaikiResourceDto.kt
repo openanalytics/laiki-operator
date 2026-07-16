@@ -23,4 +23,10 @@ package eu.openanalytics.laiki.operator.internal.dto
 import eu.openanalytics.laiki.operator.internal.json.LaikiJsonObjectImpl
 
 
+/**
+ * Internal DTO representing a parsed Laiki configuration file.
+ *
+ * @param laikiMetadata The metadata section containing type information
+ * @param laikiSpec The specification section containing the actual configuration
+ */
 internal data class LaikiResourceDto(val laikiMetadata: LaikiMetadataDto, val laikiSpec: LaikiJsonObjectImpl?)

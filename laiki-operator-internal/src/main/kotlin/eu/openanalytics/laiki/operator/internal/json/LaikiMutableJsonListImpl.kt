@@ -22,22 +22,56 @@ package eu.openanalytics.laiki.operator.internal.json
 
 import eu.openanalytics.laiki.operator.api.LaikiMutableJsonList
 
+/**
+ * Internal implementation of the [LaikiMutableJsonList] interface using an ArrayList as the backing store.
+ *
+ * Provides mutable JSON list operations with methods for conversion to immutable variants and hash computation.
+ * Use this when you need to add or modify elements in a JSON list.
+ *
+ * @param list The backing list of elements
+ * @param path The path to this list for error messages
+ */
 internal class LaikiMutableJsonListImpl<T>(private val list: ArrayList<T>, private val path: String) : List<T> by list, LaikiMutableJsonList<T> {
 
     private val laikiJsonList = LaikiJsonListImpl(list, path)
 
+    /**
+     * Creates an immutable copy of this JSON list.
+     *
+     * @return A [LaikiJsonList] containing the same data
+     */
     override fun toMutable() = laikiJsonList.toMutable()
 
+    /**
+     * Computes a SHA-1 hash of this JSON list's content.
+     *
+     * @return A SHA-1 hash string
+     */
     override fun hash() = laikiJsonList.hash()
 
+    /**
+     * Adds an element to this JSON list.
+     *
+     * @param element The element to add
+     */
     override fun add(element: T) {
         list.add(element)
     }
 
+    /**
+     * Adds multiple elements to this JSON list.
+     *
+     * @param elements The elements to add
+     */
     override fun addAll(elements: List<T>) {
         list.addAll(elements)
     }
 
+    /**
+     * Returns the path to this list.
+     *
+     * @return The path string
+     */
     override fun path() = path
 
 }

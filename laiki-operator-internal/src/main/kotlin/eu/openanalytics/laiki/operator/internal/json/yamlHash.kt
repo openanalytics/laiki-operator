@@ -26,6 +26,18 @@ import tools.jackson.dataformat.yaml.YAMLMapper
 import java.math.BigInteger
 import java.security.MessageDigest
 
+/**
+ * Generates a SHA-1 hash for YAML-serializable content.
+ *
+ * Converts the input to a canonical YAML representation (with ordered keys) and
+ * computes a SHA-1 hash of the resulting string. This can be used to uniquely
+ * identify configuration content that should be treated as identical if they
+ * produce the same YAML representation. This is useful for caching or detecting
+ * configuration changes.
+ *
+ * @param input The YAML-serializable object to hash
+ * @return A SHA-1 hash string representation
+ */
 internal fun yamlHash(input: Any): String {
     val objectMapper: ObjectMapper = YAMLMapper.builder()
         .configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true)
