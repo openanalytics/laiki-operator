@@ -39,7 +39,11 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<Sh
         val result = resource.spec.getSpec().toMutable()
 
         for (preProcessorConfig in preProcessorConfigs) {
-            process(result, preProcessorConfig.spec.getSpec().toMutable())
+            try {
+                process(result, preProcessorConfig.spec.getSpec().toMutable())
+            } catch (e: LaikiValidationException) {
+                throw LaikiValidationException(e.message + ", using pre-processor-config '${preProcessorConfig.metadata.src}'")
+            }
         }
 
         return Result.success(ShinyProxyApp(LaikiSpec(result), resource.metadata))
@@ -118,10 +122,10 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<Sh
                 throw LaikiValidationException("Duplicate property: '${key}' in fallback appears twice in fallback")
             }
             if (append.any { it.equalsFuzzyKey(key) }) {
-                throw LaikiValidationException("Duplicate property: '${key}' in fallback also appears in append ")
+                throw LaikiValidationException("Duplicate property: '${key}' in fallback also appears in append")
             }
             if (override.any { it.equalsFuzzyKey(key) }) {
-                throw LaikiValidationException("Duplicate property: '${key}' in fallback also appears in override ")
+                throw LaikiValidationException("Duplicate property: '${key}' in fallback also appears in override")
             }
         }
 
