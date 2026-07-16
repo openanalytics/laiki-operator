@@ -33,7 +33,7 @@ import eu.openanalytics.laiki.operator.api.equalsFuzzyKey
 import eu.openanalytics.laiki.operator.api.laiki
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 
-class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< ShinyProxyAppDefaultsPreProcessor>(), "ShinyProxyAppDefaultsPreProcessor") {
+class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppDefaultsPreProcessor>(), "ShinyProxyAppDefaultsPreProcessor") {
 
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> = runCatching {
         val result = resource.spec.getSpec().toMutable()
@@ -47,6 +47,11 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< S
 
     private fun process(resource: LaikiMutableJsonObject, spec: LaikiJsonObject) {
         val fallback = spec.getObjectOrNull("fallback")
+        val override = spec.getObjectOrNull("override")
+        val append = spec.getObjectOrNull("append")
+
+        checkForDuplicateKeys(fallback?.keys ?: setOf(), append?.keys ?: setOf(), override?.keys ?: setOf())
+
         if (fallback != null) {
             for (key in fallback.keys) {
                 if (!resource.containsKey(key)) {
@@ -54,13 +59,11 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< S
                 }
             }
         }
-        val override = spec.getObjectOrNull("override")
         if (override != null) {
             for (key in override.keys) {
                 resource.replace(key, override[key]!!)
             }
         }
-        val append = spec.getObjectOrNull("append")
         if (append != null) {
             for (key in append.keys) {
                 if (append[key] == null) {
@@ -74,7 +77,7 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< S
                     } else if (append.isObject(key)) {
                         mergeObjects(resource.getObjectOrNull(key), append.getObjectOrError(key))
                     } else {
-                        getAsList(resource, key) +  getAsList(append, key)
+                        getAsList(resource, key) + getAsList(append, key)
                     }
                     resource.replace(key, replacement)
                 }
@@ -106,6 +109,35 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< S
             data.getListOrError(key)
         } else {
             throw LaikiValidationException("Property '${data.path()}/$key' should be a string or list")
+        }
+    }
+
+    private fun checkForDuplicateKeys(fallback: Set<String>, append: Set<String>, override: Set<String>) {
+        for (key in fallback) {
+            if (fallback.count { it.equalsFuzzyKey(key) } > 1) {
+                throw LaikiValidationException("Duplicate property: '${key}' in fallback appears twice in fallback")
+            }
+            if (append.any { it.equalsFuzzyKey(key) }) {
+                throw LaikiValidationException("Duplicate property: '${key}' in fallback also appears in append ")
+            }
+            if (override.any { it.equalsFuzzyKey(key) }) {
+                throw LaikiValidationException("Duplicate property: '${key}' in fallback also appears in override ")
+            }
+        }
+
+        for (key in append) {
+            if (append.count { it.equalsFuzzyKey(key) } > 1) {
+                throw LaikiValidationException("Duplicate property: '${key}' in append appears twice in append")
+            }
+            if (override.any { it.equalsFuzzyKey(key) }) {
+                throw LaikiValidationException("Duplicate property: '${key}' in append also appears in override")
+            }
+        }
+
+        for (key in override) {
+            if (override.count { it.equalsFuzzyKey(key) } > 1) {
+                throw LaikiValidationException("Duplicate property: '${key}' in override appears twice in override")
+            }
         }
     }
 

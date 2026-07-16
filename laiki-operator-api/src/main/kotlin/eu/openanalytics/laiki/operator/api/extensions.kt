@@ -41,7 +41,9 @@ inline fun <reified T> LaikiMutableJsonList<*>.assertType(humanFriendlyType: Str
 }
 
 fun String.equalsFuzzyKey(other: String): Boolean {
-    val thisCanonical = this.replace("-", "").lowercase()
-    val otherCanonical = other.replace("-", "").lowercase()
-    return thisCanonical == otherCanonical
+    return toFuzzyKey() == other.toFuzzyKey()
+}
+
+fun String.toFuzzyKey(): String {
+    return this.replace("-", "").lowercase()
 }
