@@ -24,6 +24,7 @@ import eu.openanalytics.laiki.operator.api.LaikiJsonList
 import eu.openanalytics.laiki.operator.api.LaikiJsonObject
 import eu.openanalytics.laiki.operator.api.LaikiMutableJsonObject
 import eu.openanalytics.laiki.operator.api.LaikiValidationException
+import eu.openanalytics.laiki.operator.api.equalsFuzzyKey
 import tools.jackson.databind.annotation.JsonDeserialize
 
 @JsonDeserialize(using = LaikiJsonObjectDeserializer::class)
@@ -122,9 +123,8 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
     override fun path() = path
 
     fun fuzzyKey(key: String): String {
-        val cname = key.replace("-", "").lowercase()
         for (field in mapie.keys) {
-            if (field.replace("-", "").lowercase() == cname) {
+            if (key.equalsFuzzyKey(field)) {
                 return field
             }
         }

@@ -29,6 +29,7 @@ import eu.openanalytics.laiki.operator.api.LaikiPreProcessorConfig
 import eu.openanalytics.laiki.operator.api.LaikiResource
 import eu.openanalytics.laiki.operator.api.LaikiSpec
 import eu.openanalytics.laiki.operator.api.LaikiValidationException
+import eu.openanalytics.laiki.operator.api.equalsFuzzyKey
 import eu.openanalytics.laiki.operator.api.laiki
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 
@@ -68,7 +69,7 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< S
                 if (!resource.containsKey(key)) {
                     resource.replace(key, append[key]!!)
                 } else {
-                    val replacement = if (key.replace("-", "").lowercase().equals("kubernetespodpatches")) { // TODO
+                    val replacement = if (key.equalsFuzzyKey("kubernetes-pod-patches")) {
                         mergePatches(resource.getStringOrNull(key), append.getStringOrError(key))
                     } else if (append.isObject(key)) {
                         mergeObjects(resource.getObjectOrNull(key), append.getObjectOrError(key))
@@ -107,6 +108,5 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< S
             throw LaikiValidationException("Property '${data.path()}/$key' should be a string or list")
         }
     }
-
 
 }
