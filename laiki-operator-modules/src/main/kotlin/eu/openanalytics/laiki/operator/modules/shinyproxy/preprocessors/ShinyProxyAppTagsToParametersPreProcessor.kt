@@ -30,6 +30,7 @@ import eu.openanalytics.laiki.operator.api.assertType
 import eu.openanalytics.laiki.operator.api.error
 import eu.openanalytics.laiki.operator.api.laiki
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
+import eu.openanalytics.laiki.operator.modules.shinyproxy.support.parseDockerImage
 
 class ShinyProxyAppTagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppTagsToParametersPreProcessor>(), "TagsToParametersPreProcessor") {
 
@@ -43,8 +44,9 @@ class ShinyProxyAppTagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyAp
             return Result.error("Using container-tags requires container-image")
         }
 
-        if (result.getStringOrError("container-image").contains(":")) {
-            return Result.error("Using container-tags requires that 'container-image' does not contain a tag")
+        val parsedImage = parseDockerImage(result.getStringOrError("container-image"))
+        if (parsedImage.tag != null || parsedImage.digest != null) {
+            return Result.error("Using container-tags requires that 'container-image' does not contain a tag or digest")
         }
 
         val containerTags = result.getObjectOrError("container-tags")
@@ -71,7 +73,6 @@ class ShinyProxyAppTagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyAp
                 it.getObjectOrError("values").add("tag", values)
             }
             existingParameters
-
         } else {
             mapOf(
                 "definitions" to listOf(definition),
