@@ -32,7 +32,11 @@ class CraneRepositoryForShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, Cra
         if (dataVolume != null) {
             dataVolume.getObjectOrError("write-access")
             dataVolume.getObjectOrError("read-access")
-            targets.getMatchingTarget(resource, false).addDataVolume(resource.spec.getSpec().getStringOrError("id"), dataVolume, resource.metadata.src)
+            targets.getMatchingTarget(resource, false)
+                .addDataVolume(
+                    resource.spec.getSpec().getStringOrError("id"),
+                    dataVolume,
+                    resource.metadata.src.copy(workflow = name))
         }
     }
 
