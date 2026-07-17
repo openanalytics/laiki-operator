@@ -22,6 +22,18 @@ package eu.openanalytics.laiki.operator.modules
 
 import io.fabric8.kubernetes.client.dsl.ServerSideApplicable
 
+/**
+ * Applies Kubernetes resources using server-side apply with conflict resolution.
+ *
+ * This extension function configures the kubernetes-client to use server-side apply
+ * with the field manager "laiki.openanalytics.eu" and force-conflicts mode, ensuring
+ * that resource ownership is properly tracked and conflicts are resolved in favor
+ * of the current configuration.
+ *
+ * @param T The type of Kubernetes resource being applied
+ * @return The applied Kubernetes resource
+ * @see ServerSideApplicable.serverSideApply
+ */
 fun <T> ServerSideApplicable<T>.forceServerSideApply(): T {
     return this.fieldManager("laiki.openanalytics.eu").forceConflicts().serverSideApply()
 }

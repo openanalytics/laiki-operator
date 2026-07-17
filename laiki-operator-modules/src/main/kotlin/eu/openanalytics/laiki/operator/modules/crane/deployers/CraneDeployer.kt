@@ -32,10 +32,31 @@ import io.fabric8.kubernetes.api.model.ConfigMap
 import io.fabric8.kubernetes.api.model.ConfigMapBuilder
 import kotlinx.coroutines.delay
 
+/**
+ * Deploys Crane configurations to Kubernetes as ConfigMaps.
+ *
+ * This deployer creates or updates a Kubernetes ConfigMap containing the
+ * Crane application configuration and restarts the Crane deployment to
+ * apply the new configuration.
+ *
+ * @see CraneTarget CraneTarget target type that holds report configurations
+ */
 class CraneDeployer : LaikiDeployer<CraneTarget>() {
 
     private val deploymentStatusChecker = DeploymentStatusChecker()
 
+    /**
+     * Deploy or update the Crane ConfigMap.
+     *
+     * This function:
+     * 1. Checks if the configuration has already been deployed and is ready
+     * 2. Creates a ConfigMap with the Crane configuration
+     * 3. Restarts the Crane deployment to apply the new configuration
+     * 4. Waits for the deployment to complete (up to 4 minutes)
+     *
+     * @param target The Crane target with configurations to deploy
+     * @return A Result indicating success or failure
+     */
     override suspend fun deploy(target: CraneTarget): Result<Unit> = runCatching {
         val config = target.createConfig()
         val newHash = config.hash()
@@ -77,6 +98,16 @@ class CraneDeployer : LaikiDeployer<CraneTarget>() {
         }
     }
 
+    /**
+     * Check if the Crane configuration is already deployed with the same hash.
+     *
+     * This function retrieves the existing ConfigMap and compares its configuration
+     * hash. If the hashes match, it also checks if the deployment is ready.
+     *
+     * @param newHash The new configuration hash
+     * @param target The Crane target
+     * @return true if already deployed and ready, false otherwise
+     */
     private fun checkAlreadyDeployed(newHash: String, target: CraneTarget): Boolean {
         val existingConfigMap = LaikiModules.k8sClient.configMaps().inNamespace(target.metadata.namespace).withName(target.metadata.name).get() ?: return false
         val oldHash = k8s.getLaikiConfigHash(existingConfigMap) ?: return false

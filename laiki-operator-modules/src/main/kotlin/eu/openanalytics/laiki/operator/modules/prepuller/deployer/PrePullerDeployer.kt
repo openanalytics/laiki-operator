@@ -30,8 +30,36 @@ import io.fabric8.kubernetes.api.model.IntOrString
 import io.fabric8.kubernetes.api.model.Quantity
 import io.fabric8.kubernetes.api.model.apps.DaemonSetBuilder
 
+/**
+ * Deploys container image pre-pulling DaemonSets to Kubernetes.
+ *
+ * This deployer creates Kubernetes DaemonSets that pull container images to all
+ * nodes in the cluster before the applications using those images are deployed.
+ * This reduces deployment time by pulling images in advance and avoids network
+ * bottlenecks during deployment.
+ *
+ * The PrePuller creates a DaemonSet with init containers that pull each image,
+ * followed by a pause container that keeps the pod running until the next deployment.
+ *
+ * @see PrePullerTarget PrePullerTarget target type that holds images to pre-pull
+ */
 class PrePullerDeployer : LaikiDeployer<PrePullerTarget>() {
 
+    /**
+     * Deploy or update the PrePuller DaemonSet for the target.
+     *
+     * This function:
+     * 1. Checks if there are any images to pre-pull; if not, deletes the DaemonSet
+     * 2. Creates a DaemonSet with init containers for each image to pre-pull
+     * 3. Includes a pause container as the main container
+     * 4. Uses server-side apply to manage the resource
+     *
+     * The DaemonSet uses an update strategy of "100%" max unavailable to ensure
+     * all nodes are updated without downtime.
+     *
+     * @param target The PrePuller target containing the images to pre-pull
+     * @return A Result indicating success or failure
+     */
     override suspend fun deploy(target: PrePullerTarget): Result<Unit> = runCatching {
         if (target.getImages().isEmpty()) {
             LaikiModules.k8sClient.apps().daemonSets().inNamespace(target.metadata.namespace).withName(target.metadata.name).delete()

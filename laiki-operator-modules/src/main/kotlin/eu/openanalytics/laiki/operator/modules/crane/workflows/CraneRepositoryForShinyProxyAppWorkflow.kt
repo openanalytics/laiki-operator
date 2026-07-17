@@ -25,8 +25,31 @@ import eu.openanalytics.laiki.operator.api.LaikiWorkflow
 import eu.openanalytics.laiki.operator.modules.crane.targets.CraneTarget
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 
+/**
+ * Workflow that adds Crane data volume configurations to Crane targets.
+ *
+ * This workflow processes ShinyProxyApp resources that specify a `crane-data-repository`
+ * property and adds the corresponding data volume configuration to the Crane target.
+ * This allows Crane reports to access data volumes mounted in the Crane deployment.
+ *
+ * @property name The unique identifier for this workflow
+ * @see ShinyProxyApp ShinyProxyApp resource type
+ * @see CraneTarget CraneTarget target type
+ */
 class CraneRepositoryForShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, CraneTarget>("CraneRepositoryForShinyProxyAppWorkflow") {
 
+    /**
+     * Process a ShinyProxyApp resource with a Crane data repository configuration.
+     *
+     * This function extracts the `crane-data-repository` configuration from the
+     * ShinyProxyApp and adds it as a data volume to the Crane target. It validates
+     * that the data volume configuration includes both write-access and read-access
+     * properties.
+     *
+     * @param resource The ShinyProxyApp resource to process
+     * @param targets The Crane targets to add the data volume to
+     * @return A Result indicating success or failure
+     */
     override fun process(resource: ShinyProxyApp, targets: LaikiTargets<CraneTarget>) = runCatching {
         val dataVolume = resource.spec.getSpec().getObjectOrNull("crane-data-repository")
         if (dataVolume != null) {

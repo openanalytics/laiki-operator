@@ -33,8 +33,33 @@ import io.fabric8.kubernetes.api.model.GenericKubernetesResourceBuilder
 import tools.jackson.module.kotlin.convertValue
 import java.time.OffsetDateTime
 
+/**
+ * Deploys ShinyProxy configurations to Kubernetes.
+ *
+ * This deployer creates or updates ShinyProxy custom resources in Kubernetes,
+ * which are then handled by the ShinyProxy Kubernetes operator to deploy the
+ * Shiny applications. The deployer waits for the deployment to complete and
+ * reports success or failure.
+ *
+ * @see ShinyProxyTarget ShinyProxyTarget target type that holds application configurations
+ */
 class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
 
+    /**
+     * Deploy or update a ShinyProxy custom resource.
+     *
+     * This function:
+     * 1. Checks if the configuration has already been deployed and is ready
+     * 2. Creates a ShinyProxy custom resource with the configuration
+     * 3. Watches for events to track deployment progress
+     * 4. Waits for instance creation and readiness
+     *
+     * The function uses event监听 to track deployment progress and reports
+     * success or failure with timing information.
+     *
+     * @param target The ShinyProxy target with configurations to deploy
+     * @return A Result indicating success or failure
+     */
     override suspend fun deploy(target: ShinyProxyTarget): Result<Unit> = runCatching {
         val spec = target.createConfig()
         val hash = spec.hash()
@@ -85,9 +110,30 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
         }
     }
 
+    /**
+     * Status information from a ShinyProxy resource.
+     *
+     * @property instances List of ShinyProxy instances managed by this resource
+     */
     data class Status(val instances: List<Instance>)
+
+    /**
+     * Information about a single ShinyProxy instance.
+     *
+     * @property hashOfSpec The configuration hash for this instance
+     * @property isLatestInstance Whether this is the latest instance
+     * @property revision The revision number of this instance
+     */
     data class Instance(val hashOfSpec: String, val isLatestInstance: Boolean, val revision: Int)
 
+    /**
+     * Information about a new deployment attempt.
+     *
+     * @property deployed Whether the configuration has been deployed
+     * @property ready Whether the deployment is ready
+     * @property revision The revision number
+     * @property timestamp The deployment time
+     */
     data class NewDeployment(
         val deployed: Boolean,
         val ready: Boolean,
@@ -97,6 +143,19 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
         constructor() : this(false, false, 0, k8s.now())
     }
 
+    /**
+     * Check if a ShinyProxy resource is already deployed with the same configuration.
+     *
+     * This function retrieves the existing ShinyProxy resource and compares
+     * its configuration hash to determine if a deployment is needed. It also
+     * examines the ShinyProxy status to determine if the current instance is
+     * already ready.
+     *
+     * @param hash The configuration hash to check
+     * @param spec The configuration to deploy
+     * @param target The ShinyProxy target
+     * @return A NewDeployment describing the current deployment state
+     */
     private fun checkAlreadyDeployed(hash: String, spec: LaikiJsonObject, target: ShinyProxyTarget): NewDeployment {
         val existingShinyProxy = LaikiModules.k8sClient
             .genericKubernetesResources("openanalytics.eu/v1", "ShinyProxy")

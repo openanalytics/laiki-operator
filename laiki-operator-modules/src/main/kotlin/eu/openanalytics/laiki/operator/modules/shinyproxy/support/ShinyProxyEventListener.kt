@@ -31,8 +31,26 @@ import io.fabric8.kubernetes.client.informers.SharedIndexInformer
 import kotlinx.coroutines.CompletableDeferred
 import java.time.OffsetDateTime
 
+/**
+ * Listens for ShinyProxy events and tracks deployment progress.
+ *
+ * This class sets up a Kubernetes event listener to track the deployment status
+ * of a ShinyProxy custom resource. It watches for events like instance creation
+ * and readiness to determine when the deployment is complete.
+ *
+ * @param target The ShinyProxy target being deployed
+ * @param hash The configuration hash for this deployment (used to filter events)
+ * @param lastDeployment Information about any previous deployment (revision, timestamp)
+ */
 class ShinyProxyEventListener(target: ShinyProxyTarget, private val hash: String, lastDeployment: ShinyProxyDeployer.NewDeployment) : AutoCloseable {
 
+    /**
+     * The status of a deployment.
+     *
+     * @property time The time when the deployment status was determined
+     * @property ready Whether the deployment is ready
+     * @property failureMessage The error message if the deployment failed
+     */
     data class DeploymentStatus(val time: OffsetDateTime, val ready: Boolean, val failureMessage: String? = null)
 
     private val deploymentTime: OffsetDateTime = lastDeployment.timestamp
@@ -53,10 +71,20 @@ class ShinyProxyEventListener(target: ShinyProxyTarget, private val hash: String
             .inform(EventHandler())
     }
 
+    /**
+     * Wait for the ShinyProxy instance creation event.
+     *
+     * @return The time when the instance was created
+     */
     suspend fun awaitInstanceCreation(): OffsetDateTime {
         return instanceCreation.await()
     }
 
+    /**
+     * Wait for the deployment to complete (either successfully or with failure).
+     *
+     * @return The deployment status including readiness and any failure message
+     */
     suspend fun awaitDeployCompleted(): DeploymentStatus {
         return deploymentFuture.await()
     }

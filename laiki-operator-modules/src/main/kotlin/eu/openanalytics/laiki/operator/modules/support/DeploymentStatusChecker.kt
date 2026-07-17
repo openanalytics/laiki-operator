@@ -25,12 +25,40 @@ import io.fabric8.kubernetes.api.model.apps.Deployment
 import io.fabric8.kubernetes.api.model.apps.ReplicaSet
 import java.time.OffsetDateTime
 
+/**
+ * Checks the rollout status of a Kubernetes Deployment.
+ *
+ * This class determines if a Deployment is ready, still deploying, or has failed
+ * by examining the Deployment status and checking related ReplicaSets for pod failures.
+ *
+ * @see Deployment Kubernetes Deployment resource
+ * @see ReplicaSet Kubernetes ReplicaSet resource
+ */
 class DeploymentStatusChecker {
 
+    /**
+     * The status result from checking a Deployment.
+     *
+     * @property ready Whether the Deployment has all required replicas available and ready
+     * @property failed Whether the Deployment has encountered a failure
+     * @property failureMessage The error message from the failure, if available
+     */
     data class Status(val ready: Boolean, val failed: Boolean, val failureMessage: String? = null)
 
     private val replicasetStatusChecker = ReplicasetStatusChecker()
 
+    /**
+     * Check the deployment status of a Kubernetes Deployment.
+     *
+     * This function determines if a Deployment is ready, still deploying, or failed by:
+     * 1. Checking if there are unavailable replicas in the status
+     * 2. Examining the most recent ReplicaSet for container failures
+     * 3. Comparing desired vs available replica counts
+     *
+     * @param deploymentTime The time when this deployment started (used to identify relevant ReplicaSets)
+     * @param deployment The Deployment to check
+     * @return A Status indicating whether the Deployment is ready, failed, or still deploying
+     */
     fun check(deploymentTime: OffsetDateTime, deployment: Deployment): Status {
         if (deployment.status == null || deployment.spec?.replicas == null) {
             return Status(false, false)

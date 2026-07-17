@@ -28,8 +28,32 @@ import eu.openanalytics.laiki.operator.api.LaikiSpec
 import eu.openanalytics.laiki.operator.api.validationError
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 
+/**
+ * Pre-processor that retrieves the most recent container image tag from Amazon ECR.
+ *
+ * This pre-processor transforms ShinyProxyApp resources that use the
+ * `container-image-most-recent-tag-from-ecr` property into standard
+ * `container-image` resources by looking up the most recent image tag from
+ * Amazon Elastic Container Registry (ECR).
+ *
+ * @property CT The type descriptor for this pre-processor class
+ * @property name The unique identifier for this pre-processor
+ * @see ShinyProxyApp ShinyProxyApp resource type
+ */
 class ShinyProxyAppGetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppGetMostRecentTagFromEcr>(), "GetMostRecentTagFromEcr") {
 
+    /**
+     * Process a ShinyProxyApp resource and retrieve the most recent ECR tag.
+     *
+     * This function checks if the resource specifies `container-image-most-recent-tag-from-ecr`:
+     * - If not present, returns the resource unchanged
+     * - If present, validates that `container-image` is not also specified
+     * - Retrieves the most recent image tag from ECR and creates a new resource with the full image reference
+     *
+     * @param resource The ShinyProxyApp resource to process
+     * @param preProcessorConfigs The matching pre-processor configuration objects (not used in this implementation)
+     * @return A Result containing the transformed ShinyProxyApp, or a validation error if both image properties are specified
+     */
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> {
         val spec = resource.spec.getSpec()
         if (!spec.containsKey("container-image-most-recent-tag-from-ecr")) {

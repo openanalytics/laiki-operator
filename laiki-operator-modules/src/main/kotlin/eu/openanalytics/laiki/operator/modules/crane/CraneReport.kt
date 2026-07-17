@@ -24,9 +24,30 @@ import eu.openanalytics.laiki.operator.api.LaikiResource
 import eu.openanalytics.laiki.operator.api.LaikiResourceMetadata
 import eu.openanalytics.laiki.operator.api.LaikiSpec
 
+/**
+ * Represents a Crane report specification as a Laiki resource.
+ *
+ * A CraneReport describes a report to be generated and served by Crane,
+ * including the report name and the repository it belongs to. This resource
+ * is processed by the CraneReportWorkflow to create the corresponding
+ * configuration entries in the Crane deployment.
+ *
+ * @property spec The Crane report specification containing the name and repository
+ * @property metadata The resource metadata including source location and identifiers
+ * @see CraneReportWorkflow The workflow that processes CraneReport resources
+ * @see CraneTarget The target type that holds Crane configurations
+ */
 class CraneReport(spec: LaikiSpec, metadata: LaikiResourceMetadata) : LaikiResource(metadata, spec) {
 
+    /**
+     * The name of the Crane report.
+     *
+     * This is the unique identifier for the report within its repository.
+     */
     val name: String
+    /**
+     * The name of the Crane repository that contains this report.
+     */
     val repository: String
 
     init {

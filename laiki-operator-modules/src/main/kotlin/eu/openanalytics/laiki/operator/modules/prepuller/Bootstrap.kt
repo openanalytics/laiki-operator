@@ -28,14 +28,47 @@ import eu.openanalytics.laiki.operator.modules.prepuller.deployer.PrePullerDeplo
 import eu.openanalytics.laiki.operator.modules.prepuller.targets.PrePullerTarget
 import eu.openanalytics.laiki.operator.modules.prepuller.workflows.ShinyProxyAppToPrePullerWorkflow
 
+/**
+ * Bootstrap class for the PrePuller module, registering workflow and deployer for container pre-pulling.
+ *
+ * This module extends the Laiki operator with container image pre-pulling functionality.
+ * The PrePuller creates Kubernetes DaemonSets that pull container images to cluster nodes
+ * before applications are deployed, reducing deployment times and avoiding network bottlenecks.
+ *
+ * ## Components registered
+ *
+ * - **Workflow**: ShinyProxyAppToPrePullerWorkflow - Transforms ShinyProxyApp resources to PrePuller targets
+ * - **Target type**: "PrePuller" - PrePuller deployment targets
+ * - **Deployer**: PrePullerDeployer - Creates and manages PrePuller DaemonSets
+ *
+ * @see LaikiModuleBootstrap
+ * @see ShinyProxyAppToPrePullerWorkflow
+ * @see PrePullerDeployer
+ */
 class Bootstrap : LaikiModuleBootstrap {
 
+    /**
+     * Register PrePuller workflow and deployer with the Laiki container.
+     *
+     * This method registers all components necessary for container image pre-pulling:
+     * - Workflow to process ShinyProxyApp resources and extract container images
+     * - Target type for PrePuller deployments
+     * - Deployer to create/manage DaemonSets for pre-pulling
+     *
+     * @param laikiContainer The Laiki container to register components with
+     */
     override fun bootstrap(laikiContainer: LaikiContainer) {
         laikiContainer.registerWorkflow(CT(), CT(), ShinyProxyAppToPrePullerWorkflow())
         laikiContainer.registerTargetType("PrePuller", CT(), ::PrePullerTarget)
         laikiContainer.registerDeployer(CT(), PrePullerDeployer())
     }
 
+    /**
+     * Close the Kubernetes client used by the PrePuller module.
+     *
+     * This method closes the shared Kubernetes client to release resources
+     * when the module is being shut down.
+     */
     override fun close() {
         LaikiModules.close()
     }

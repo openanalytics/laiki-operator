@@ -29,8 +29,38 @@ import eu.openanalytics.laiki.operator.modules.crane.targets.CraneTarget
 import eu.openanalytics.laiki.operator.modules.crane.workflows.CraneRepositoryForShinyProxyAppWorkflow
 import eu.openanalytics.laiki.operator.modules.crane.workflows.CraneReportWorkflow
 
+/**
+ * Bootstrap class for the Crane module, registering Crane-specific resources, workflows, and deployers.
+ *
+ * This module extends the Laiki operator with Crane report deployment functionality.
+ * Crane is a tool for generating and serving R reports, and this module allows
+ * Laiki to deploy Crane reports as ShinyProxy applications.
+ *
+ * ## Components registered
+ *
+ * - **Resource type**: "CraneReport" - Crane report specifications
+ * - **Target type**: "Crane" - Crane deployment targets
+ * - **Workflow**: CraneReportWorkflow - Processes CraneReport resources
+ * - **Workflow**: CraneRepositoryForShinyProxyAppWorkflow - Handles Crane repository configurations
+ * - **Deployer**: CraneDeployer - Deploys Crane configurations to Kubernetes
+ *
+ * @see LaikiModuleBootstrap
+ * @see CraneReport CraneReport resource type
+ * @see CraneTarget CraneTarget target type
+ * @see CraneDeployer
+ */
 class Bootstrap : LaikiModuleBootstrap {
 
+    /**
+     * Register Crane-specific resources, workflows, and deployers with the Laiki container.
+     *
+     * This method registers all components necessary for Crane functionality:
+     * - Resource and target types for Crane reports
+     * - Workflows to process Crane reports and map them to ShinyProxy apps
+     * - Deployer to deploy Crane configurations to Kubernetes
+     *
+     * @param laikiContainer The Laiki container to register components with
+     */
     override fun bootstrap(laikiContainer: LaikiContainer) {
         laikiContainer.registerResourceType("CraneReport", CT(), ::CraneReport)
         laikiContainer.registerTargetType("Crane", CT(), ::CraneTarget)
@@ -40,6 +70,12 @@ class Bootstrap : LaikiModuleBootstrap {
         laikiContainer.registerDeployer(CT(), CraneDeployer())
     }
 
+    /**
+     * Close the Kubernetes client used by the Crane module.
+     *
+     * This method closes the shared Kubernetes client to release resources
+     * when the module is being shut down.
+     */
     override fun close() {
         LaikiModules.close()
     }

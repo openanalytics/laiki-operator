@@ -28,8 +28,38 @@ import eu.openanalytics.laiki.operator.modules.crane.CraneReport
 import eu.openanalytics.laiki.operator.modules.crane.targets.CraneTarget
 import eu.openanalytics.laiki.operator.modules.shinyproxy.targets.ShinyProxyTarget
 
+/**
+ * Workflow that converts CraneReport resources into ShinyProxy applications.
+ *
+ * This workflow enables Crane reports to be served through ShinyProxy by creating
+ * ShinyProxyApp configurations that point to the Crane report URLs. The workflow
+ * validates that the Crane target is available and that the report doesn't already
+ * exist in the target repository.
+ *
+ * @property craneTargetsProvider Provider for accessing Crane targets from the workflow
+ * @property name The unique identifier for this workflow
+ * @see CraneReport CraneReport resource type
+ * @see ShinyProxyTarget ShinyProxyTarget target type (output)
+ */
 class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTargetsProvider<CraneTarget>) : LaikiWorkflow<CraneReport, ShinyProxyTarget>("CraneReportToShinyAppWorkflow") {
 
+    /**
+     * Convert a CraneReport resource to a ShinyProxy application configuration.
+     *
+     * This function:
+     * 1. Verifies that the Crane target is available
+     * 2. Validates that the report doesn't already exist in the target repository
+     * 3. Generates a unique ID for the report
+     * 4. Constructs the URL path to the report from the Crane target
+     * 5. Adds the report as a ShinyProxy app configuration to the ShinyProxy target
+     *
+     * The resulting configuration is a ShinyProxy app that serves the Crane report
+     * through the ShinyProxy interface.
+     *
+     * @param resource The CraneReport resource to convert
+     * @param targets The ShinyProxy target to add the report configuration to
+     * @return A Result indicating success or failure with a validation error
+     */
     override fun process(resource: CraneReport, targets: LaikiTargets<ShinyProxyTarget>) = runCatching {
         val result = resource.spec.getSpec().toMutable()
 

@@ -29,6 +29,17 @@ import eu.openanalytics.laiki.operator.api.LaikiTargetMetadata
 import eu.openanalytics.laiki.operator.api.LaikiValidationException
 import eu.openanalytics.laiki.operator.api.laiki
 
+/**
+ * A ShinyProxy target that accumulates Shiny application configurations.
+ *
+ * This target collects all ShinyProxyApp configurations that match its selector
+ * and generates a final ShinyProxy configuration with all applications in the
+ * `proxy.specs` array. It validates that application IDs are unique within the target.
+ *
+ * @property spec The base ShinyProxy configuration template
+ * @property metadata Metadata describing this target's identity and source
+ * @see ShinyProxyDeployer Deployer that creates the ShinyProxy resource
+ */
 class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 
     private val shinyProxyApps = arrayListOf<LaikiJsonObject>()
@@ -41,10 +52,28 @@ class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTa
         }
     }
 
+    /**
+     * Check if an application with the given ID already exists in this target.
+     *
+     * @param id The application ID to check for
+     * @return true if an application with this ID exists, false otherwise
+     */
     fun hasApp(id: String): Boolean {
         return shinyProxyIds[id] != null
     }
 
+    /**
+     * Add a ShinyProxy application configuration to this target.
+     *
+     * This function adds the application configuration to the internal list of
+     * applications and validates that no other application with the same ID
+     * already exists in this target.
+     *
+     * @param app The application configuration to add
+     * @param src The source location of this application definition
+     * @throws LaikiValidationException if an application with the same ID already exists
+     * @see laiki.output.addResource Register the application as an output resource
+     */
     fun addShinyProxyApp(app: LaikiJsonObject, src: LaikiSource) {
         val id = app.getStringOrError("id")
         val conflicting = shinyProxyIds[id]
@@ -57,6 +86,17 @@ class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTa
         shinyProxyIds[id] = src
     }
 
+    /**
+     * Create the final ShinyProxy configuration for this target.
+     *
+     * This function combines all accumulated ShinyProxyApp configurations into
+     * the proxy.specs array of the ShinyProxy configuration. The base configuration
+     * from the spec is preserved, with only the specs array populated with the
+     * collected applications.
+     *
+     * @return The complete ShinyProxy configuration including all applications
+     * @see ShinyProxyDeployer Uses this configuration for deployment
+     */
     fun createConfig(): LaikiMutableJsonObject {
         val res = spec.getSpec().toMutable()
         res.getObjectOrError("proxy").getOrCreateList("specs").addAll(shinyProxyApps)

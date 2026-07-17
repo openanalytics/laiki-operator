@@ -26,14 +26,40 @@ import eu.openanalytics.laiki.operator.api.LaikiTarget
 import eu.openanalytics.laiki.operator.api.LaikiTargetMetadata
 import eu.openanalytics.laiki.operator.api.laiki
 
+/**
+ * A PrePuller target that accumulates container images to pre-pull.
+ *
+ * This target collects all container image names that should be pre-pulled to
+ * cluster nodes. Duplicate images are automatically deduplicated.
+ *
+ * @property spec The PrePuller configuration template
+ * @property metadata Metadata describing this target's identity and source
+ * @see PrePullerDeployer Deployer that creates the DaemonSet for pre-pulling
+ */
 class PrePullerTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 
     private val images = hashSetOf<String>()
 
+    /**
+     * Get the set of container images to pre-pull.
+     *
+     * @return A set of fully qualified image names (including tags)
+     */
     fun getImages(): Set<String> {
         return images
     }
 
+    /**
+     * Add a container image to be pre-pulled.
+     *
+     * This function adds the image to the set of images to pre-pull. If the image
+     * name does not include a tag, "latest" is automatically added. The image is
+     * registered as an output resource and duplicates are automatically ignored.
+     *
+     * @param image The container image to pre-pull (with or without tag)
+     * @param src The source location of this image reference
+     * @see laiki.output.addResource Register the image as an output resource
+     */
     fun addImage(image: String, src: LaikiSource) {
         val fullImage = if (!image.contains(":")) {
             "$image:latest"

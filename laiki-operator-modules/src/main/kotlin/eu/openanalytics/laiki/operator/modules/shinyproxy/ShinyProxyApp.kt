@@ -24,8 +24,26 @@ import eu.openanalytics.laiki.operator.api.LaikiResource
 import eu.openanalytics.laiki.operator.api.LaikiResourceMetadata
 import eu.openanalytics.laiki.operator.api.LaikiSpec
 
+/**
+ * Represents a Shiny application specification as a Laiki resource.
+ *
+ * A ShinyProxyApp describes a Shiny application to be deployed, including its
+ * ID and other configuration properties. This resource is processed by the
+ * ShinyProxyAppWorkflow to create configurations in ShinyProxy targets.
+ *
+ * @property spec The ShinyProxy application specification containing the ID and configuration
+ * @property metadata The resource metadata including source location and identifiers
+ * @see ShinyProxyAppWorkflow The workflow that processes ShinyProxyApp resources
+ * @see ShinyProxyTarget The target type that holds ShinyProxy configurations
+ */
 class ShinyProxyApp(spec: LaikiSpec, metadata: LaikiResourceMetadata) : LaikiResource(metadata, spec) {
 
+    /**
+     * The unique identifier for this ShinyProxy application.
+     *
+     * This ID is used to identify the application in the ShinyProxy configuration
+     * and must be unique within each ShinyProxy target.
+     */
     private val id: String
 
     init {

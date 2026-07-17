@@ -26,8 +26,34 @@ import eu.openanalytics.laiki.operator.api.success
 import eu.openanalytics.laiki.operator.modules.prepuller.targets.PrePullerTarget
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 
+/**
+ * Workflow that extracts container images from ShinyProxyApp resources to pre-pull.
+ *
+ * This workflow processes ShinyProxyApp resources and extracts the container images
+ * specified in the `container-image` property. These images are then added to
+ * PrePuller targets to be pulled to cluster nodes before deployment.
+ *
+ * If the image name does not include a tag, "latest" is automatically added.
+ *
+ * @property name The unique identifier for this workflow
+ * @see ShinyProxyApp ShinyProxyApp resource type
+ * @see PrePullerTarget PrePullerTarget target type
+ */
 class ShinyProxyAppToPrePullerWorkflow : LaikiWorkflow<ShinyProxyApp, PrePullerTarget>("ShinyProxyAppToPrePullerWorkflow") {
 
+    /**
+     * Process a ShinyProxyApp resource and extract its container image for pre-pulling.
+     *
+     * This function:
+     * 1. Extracts the container image from the ShinyProxyApp configuration
+     * 2. If the image is specified and does not contain template variables (#{...}),
+     *    adds it to the PrePuller target
+     * 3. If no PrePuller target is found or no container-image is specified, does nothing
+     *
+     * @param resource The ShinyProxyApp resource to process
+     * @param targets The PrePuller targets to add the image to
+     * @return A Result indicating success (always succeeds, even if no image is extracted)
+     */
     override fun process(resource: ShinyProxyApp, targets: LaikiTargets<PrePullerTarget>): Result<Unit> = runCatching {
         val laikiSpec = resource.spec.getSpec()
         val image = laikiSpec.getStringOrNull("container-image") ?: return Result.success()

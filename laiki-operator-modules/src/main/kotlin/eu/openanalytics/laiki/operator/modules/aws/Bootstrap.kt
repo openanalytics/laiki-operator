@@ -25,8 +25,26 @@ import eu.openanalytics.laiki.operator.api.LaikiContainer
 import eu.openanalytics.laiki.operator.api.LaikiModuleBootstrap
 import eu.openanalytics.laiki.operator.modules.aws.preprocessors.ShinyProxyAppGetMostRecentTagFromEcr
 
+/**
+ * Bootstrap class for the AWS module, registering AWS-specific pre-processors.
+ *
+ * This module extends the Laiki operator with AWS-specific functionality,
+ * specifically the ability to automatically retrieve the most recent container
+ * image tag from Amazon ECR for ShinyProxy applications.
+ *
+ * @see LaikiModuleBootstrap
+ * @see ShinyProxyAppGetMostRecentTagFromEcr
+ */
 class Bootstrap : LaikiModuleBootstrap {
 
+    /**
+     * Register AWS-specific pre-processors with the Laiki container.
+     *
+     * This method registers the ShinyProxyAppGetMostRecentTagFromEcr pre-processor
+     * so that it can process ShinyProxyApp resources during the pre-processing phase.
+     *
+     * @param laikiContainer The Laiki container to register components with
+     */
     override fun bootstrap(laikiContainer: LaikiContainer) {
         laikiContainer.registerPreProcessor(CT(), ShinyProxyAppGetMostRecentTagFromEcr())
     }
