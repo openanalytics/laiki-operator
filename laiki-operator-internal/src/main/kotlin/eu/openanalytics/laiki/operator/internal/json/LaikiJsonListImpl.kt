@@ -35,13 +35,6 @@ import eu.openanalytics.laiki.operator.api.LaikiMutableJsonList
  */
 internal class LaikiJsonListImpl<T>(private val list: List<T>, private val path: String) : List<T> by list, LaikiJsonList<T> {
 
-    /**
-     * Creates a mutable copy of this JSON list.
-     *
-     * Recursively converts nested objects and lists to their mutable variants.
-     *
-     * @return A [LaikiMutableJsonList] containing the same data
-     */
     override fun toMutable(): LaikiMutableJsonList<T> {
         val res = ArrayList<T>()
         for (value in this) {
@@ -54,18 +47,8 @@ internal class LaikiJsonListImpl<T>(private val list: List<T>, private val path:
         return LaikiMutableJsonListImpl(res, path)
     }
 
-    /**
-     * Computes a SHA-1 hash of this JSON list's content.
-     *
-     * @return A SHA-1 hash string
-     */
     override fun hash(): String = yamlHash(this)
 
-    /**
-     * Returns the path to this list.
-     *
-     * @return The path string
-     */
     override fun path() = path
 
 }

@@ -34,7 +34,6 @@ import tools.jackson.databind.deser.std.StdDeserializer
  * It preserves the path information during deserialization for better error reporting.
  *
  * @see LaikiJsonObjectImpl The type this deserializer creates
- * @see LaikiJsonObject The API interface this implementation follows
  */
 internal class LaikiJsonObjectDeserializer : StdDeserializer<LaikiJsonObjectImpl>(LaikiJsonObjectImpl::class.java) {
 

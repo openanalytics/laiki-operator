@@ -41,21 +41,9 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
 
     private val laikiJsonObject = LaikiJsonObjectImpl(map, path)
 
-    /**
-     * Checks if the given key exists in this JSON object.
-     *
-     * @param key The key to check for
-     * @return true if the key exists, false otherwise
-     */
     override fun containsKey(key: String) = laikiJsonObject.containsKey(key)
 
-    /**
-     * Gets the value for the given key from this JSON object.
-     *
-     * @param key The key to look up
-     * @return The value associated with the key, or null if not found
-     */
-    override fun get(key: String) = laikiJsonObject.get(key)
+    override fun get(key: String) = laikiJsonObject[key]
 
     /**
      * Creates a mutable copy of this JSON object.
@@ -64,30 +52,10 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
      */
     override fun toMutable() = laikiJsonObject.toMutable()
 
-    /**
-     * Gets a string value for the given key, throwing an exception if not found or wrong type.
-     *
-     * @param key The key to look up
-     * @return The string value
-     * @throws LaikiValidationException if the property is not defined or not a string
-     */
     override fun getStringOrError(key: String) = laikiJsonObject.getStringOrError(key)
 
-    /**
-     * Gets a string value for the given key, returning null if not found.
-     *
-     * @param key The key to look up
-     * @return The string value or null if not found
-     * @throws LaikiValidationException if the property is defined but not a string
-     */
     override fun getStringOrNull(key: String) = laikiJsonObject.getStringOrNull(key)
 
-    /**
-     * Checks if the value for the given key is a string.
-     *
-     * @param key The key to check
-     * @return true if the value is a string, false otherwise
-     */
     override fun isString(key: String): Boolean = laikiJsonObject.isString(key)
 
     /**
@@ -120,12 +88,6 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
         throw LaikiValidationException("Required property '${path}/$key' should be a string")
     }
 
-    /**
-     * Checks if the value for the given key is a JSON object.
-     *
-     * @param key The key to check
-     * @return true if the value is a [LaikiJsonObject], false otherwise
-     */
     override fun isObject(key: String): Boolean = laikiJsonObject.isObject(key)
 
     /**
@@ -143,20 +105,8 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
         throw LaikiValidationException("Required property '${path}/$key' should be a list")
     }
 
-    /**
-     * Checks if the value for the given key is a JSON list.
-     *
-     * @param key The key to check
-     * @return true if the value is a [LaikiJsonList], false otherwise
-     */
     override fun isList(key: String): Boolean = laikiJsonObject.isList(key)
 
-    /**
-     * Gets a boolean value for the given key, returning null if not found.
-     *
-     * @param key The key to look up
-     * @return The boolean value or null if not found
-     */
     override fun getBooleanOrNull(key: String): Boolean? = laikiJsonObject.getBooleanOrNull(key)
 
     /**

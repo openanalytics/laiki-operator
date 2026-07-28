@@ -38,7 +38,7 @@ internal class LaikiMutableJsonListImpl<T>(private val list: ArrayList<T>, priva
     /**
      * Creates an immutable copy of this JSON list.
      *
-     * @return A [LaikiJsonList] containing the same data
+     * @return A [LaikiMutableJsonList] containing the same data
      */
     override fun toMutable() = laikiJsonList.toMutable()
 
@@ -49,20 +49,10 @@ internal class LaikiMutableJsonListImpl<T>(private val list: ArrayList<T>, priva
      */
     override fun hash() = laikiJsonList.hash()
 
-    /**
-     * Adds an element to this JSON list.
-     *
-     * @param element The element to add
-     */
     override fun add(element: T) {
         list.add(element)
     }
 
-    /**
-     * Adds multiple elements to this JSON list.
-     *
-     * @param elements The elements to add
-     */
     override fun addAll(elements: List<T>) {
         list.addAll(elements)
     }

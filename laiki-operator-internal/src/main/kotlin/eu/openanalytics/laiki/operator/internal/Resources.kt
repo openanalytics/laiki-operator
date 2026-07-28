@@ -30,7 +30,7 @@ import eu.openanalytics.laiki.operator.api.error
  * Provides methods for initializing resource collections, adding single or multiple resources,
  * and retrieving resources by type.
  */
-class Resources() {
+class Resources {
 
     private val resources = hashMapOf<Type<out LaikiResource>, ArrayList<LaikiResource>>()
 

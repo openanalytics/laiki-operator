@@ -56,7 +56,7 @@ class Parser(private val container: Container, private val runtimeContainer: Run
     private val objectMapper = LaikiImpl.createObjectMapper()
 
     /**
-     * Parses all YAML files in the input directory and populates the container.
+     * Parses all YAML files in the input directory and populates the [RuntimeContainer].
      *
      * Reads files matching the pattern `*.yml` or `*.yaml`, determines their type
      * based on metadata fields, and delegates to the appropriate parsing method.

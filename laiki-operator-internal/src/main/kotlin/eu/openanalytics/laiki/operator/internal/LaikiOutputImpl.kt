@@ -35,66 +35,33 @@ import java.time.format.DateTimeFormatter
  * and tracking resources created during workflow execution.
  *
  * @see LaikiOutput The public interface this class implements
- * @see Laiki.output Access this interface through the global Laiki instance
  */
 class LaikiOutputImpl : LaikiOutput {
 
-    /**
-     * Logs an informational message for a specific target.
-     *
-     * @param target The target associated with this message
-     * @param message The informational message to log
-     */
     override fun info(target: LaikiTarget, message: String) = synchronized(this) {
         write(" ".repeat(9) + "[Target type: '${target.metadata.targetType}', namespace: '${target.metadata.namespace}', name: '${target.metadata.name}']: $message")
     }
 
-    /**
-     * Logs a general informational message.
-     *
-     * @param message The informational message to log
-     */
     override fun info(message: String) = synchronized(this) {
         write(" ".repeat(9) + message)
     }
 
-    /**
-     * Logs a stage message indicating progress through the workflow.
-     *
-     * @param message The stage description
-     */
     override fun stage(message: String) = synchronized(this) {
         emptyLine()
         write(message)
     }
 
-    /**
-     * Logs a fatal error message and terminates execution.
-     *
-     * @param message The error message to log
-     */
     override fun fatal(message: String) = synchronized(this) {
         emptyLine()
         write(" ".repeat(9) + "Fatal: $message")
     }
 
-    /**
-     * Logs a fatal error message with an associated exception and terminates execution.
-     *
-     * @param cause The exception that caused the error
-     * @param message The error message to log
-     */
     override fun fatal(cause: Throwable, message: String) = synchronized(this) {
         emptyLine()
         write(" ".repeat(9) + "Fatal: $message")
         cause.printStackTrace(System.out)
     }
 
-    /**
-     * Logs a warning message.
-     *
-     * @param message The warning message to log
-     */
     override fun warn(message: String) {
         emptyLine()
         write(" ".repeat(9) + "Warn: $message")
@@ -105,14 +72,6 @@ class LaikiOutputImpl : LaikiOutput {
 
     val resources = arrayListOf<ResourceInfo>()
 
-    /**
-     * Registers a resource with Laiki for tracking and reporting.
-     *
-     * @param resourceNameOrId The name or ID of the original resource
-     * @param resourceType The type of the resource (e.g., "shiny-app", "crane-report")
-     * @param metadata The metadata of the target being created
-     * @param src The source information about where the resource originated
-     */
     override fun addResource(resourceNameOrId: String, resourceType: String, metadata: LaikiTargetMetadata, src: LaikiSource) {
         resources.add(ResourceInfo(resourceNameOrId, resourceType, metadata, src))
     }

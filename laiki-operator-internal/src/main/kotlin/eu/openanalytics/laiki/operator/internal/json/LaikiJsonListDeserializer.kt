@@ -26,6 +26,15 @@ import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.DeserializationContext
 import tools.jackson.databind.deser.std.StdDeserializer
 
+/**
+ * Jackson deserializer that converts JSON arrays to [LaikiJsonListImpl] instances.
+ *
+ * This deserializer is registered with the Jackson ObjectMapper to automatically
+ * convert JSON arrays from YAML parsing into Laiki's internal JSON list representation.
+ * It preserves the path information during deserialization for better error reporting.
+ *
+ * @see LaikiJsonListImpl The type this deserializer creates
+ */
 internal class LaikiJsonListDeserializer : StdDeserializer<List<Any>>(List::class.java) {
 
     /**

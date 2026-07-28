@@ -43,7 +43,7 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
     /**
      * Checks if the given key exists in this JSON object.
      *
-     * Uses fuzzy key matching, so "my-key" and "mykey" are considered equivalent.
+     * Uses fuzzy key matching, so "my-key", "mykey" and "myKey" are considered equivalent.
      *
      * @param key The key to check for
      * @return true if the key exists, false otherwise
@@ -55,7 +55,7 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
     /**
      * Gets the value for the given key from this JSON object.
      *
-     * Uses fuzzy key matching, so "my-key" and "mykey" are considered equivalent.
+     * Uses fuzzy key matching.
      *
      * @param key The key to look up
      * @return The value associated with the key, or null if not found
@@ -66,6 +66,8 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
 
     /**
      * Gets a string value for the given key, throwing an exception if not found or wrong type.
+     *
+     * Uses fuzzy key matching.
      *
      * @param key The key to look up
      * @return The string value
@@ -82,6 +84,8 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
     /**
      * Gets a string value for the given key, returning null if not found.
      *
+     * Uses fuzzy key matching.
+     *
      * @param key The key to look up
      * @return The string value or null if not found
      * @throws LaikiValidationException if the property is defined but not a string
@@ -97,6 +101,8 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
     /**
      * Checks if the value for the given key is a string.
      *
+     * Uses fuzzy key matching.
+     *
      * @param key The key to check
      * @return true if the value is a string, false otherwise
      * @throws LaikiValidationException if the property is not defined
@@ -108,6 +114,8 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
 
     /**
      * Gets a JSON object value for the given key, throwing an exception if not found or wrong type.
+     *
+     * Uses fuzzy key matching.
      *
      * @param key The key to look up
      * @return The [LaikiJsonObject] value
@@ -124,6 +132,8 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
     /**
      * Gets a JSON object value for the given key, returning null if not found.
      *
+     * Uses fuzzy key matching.
+     *
      * @param key The key to look up
      * @return The [LaikiJsonObject] value or null if not found
      * @throws LaikiValidationException if the property is defined but not an object
@@ -139,6 +149,8 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
     /**
      * Checks if the value for the given key is a JSON object.
      *
+     * Uses fuzzy key matching.
+     *
      * @param key The key to check
      * @return true if the value is a [LaikiJsonObject], false otherwise
      * @throws LaikiValidationException if the property is not defined
@@ -150,6 +162,8 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
 
     /**
      * Gets a JSON list value for the given key, throwing an exception if not found or wrong type.
+     *
+     * Uses fuzzy key matching.
      *
      * @param key The key to look up
      * @return The [LaikiJsonList] value
@@ -166,6 +180,8 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
     /**
      * Checks if the value for the given key is a JSON list.
      *
+     * Uses fuzzy key matching.
+     *
      * @param key The key to check
      * @return true if the value is a [LaikiJsonList], false otherwise
      * @throws LaikiValidationException if the property is not defined
@@ -177,6 +193,8 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
 
     /**
      * Gets a boolean value for the given key, returning null if not found.
+     *
+     * Uses fuzzy key matching.
      *
      * Supports both boolean and string representations of booleans (true/false).
      *

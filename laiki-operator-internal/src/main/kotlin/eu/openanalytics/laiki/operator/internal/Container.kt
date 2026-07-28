@@ -52,16 +52,7 @@ class Container : LaikiContainer {
     private val preProcessors: HashMap<Type<out LaikiResource>, ArrayList<LaikiPreProcessor<out LaikiResource>>> = hashMapOf()
     private val deployers: HashMap<Type<out LaikiTarget>, LaikiDeployer<out LaikiTarget>> = hashMapOf()
 
-    /**
-     * Registers a new target type with the specified factory function.
-     *
-     *_modules_ must call this during their bootstrap phase to register the target types they provide.
-     *
-     * @param type The [Type] instance representing this target type
-     * @param factory The factory function to create instances of this target type
-     * @throws LaikiInternalException if a target type with the same name is already registered
-     */
-    override fun <T : LaikiTarget> registerTargetType(type: Type<T>, factory: TargetFactory<T>) {
+   override fun <T : LaikiTarget> registerTargetType(type: Type<T>, factory: TargetFactory<T>) {
         if (targetTypes.containsKey(type.name)) {
             throw LaikiInternalException("Duplicate target type: '${type.name}'")
         }
@@ -69,15 +60,6 @@ class Container : LaikiContainer {
         targetFactories[type] = factory
     }
 
-    /**
-     * Registers a new resource type with the specified factory function.
-     *
-     * Modules must call this during their bootstrap phase to register the resource types they provide.
-     *
-     * @param type The [Type] instance representing this resource type
-     * @param factory The factory function to create instances of this resource type
-     * @throws LaikiInternalException if a resource type with the same name is already registered
-     */
     override fun <T : LaikiResource> registerResourceType(type: Type<T>, factory: ResourceFactory<T>) {
         if (resourceTypes.containsKey(type.name)) {
             throw LaikiInternalException("Duplicate resource type: '${type.name}'")
@@ -86,16 +68,6 @@ class Container : LaikiContainer {
         resourcesFactories[type] = factory
     }
 
-    /**
-     * Registers a workflow that can process resources of a specific type with targets of another type.
-     *
-     * Modules must call this during their bootstrap phase to register the workflows they provide.
-     * Workflows are executed during the workflow phase and create targets based on resources.
-     *
-     * @param resourceType The type of resources this workflow can process
-     * @param targetType The type of targets this workflow can create
-     * @param laikiWorkflow The workflow implementation to register
-     */
     override fun <R : LaikiResource, T : LaikiTarget> registerWorkflow(resourceType: Type<R>, targetType: Type<T>, laikiWorkflow: LaikiWorkflow<R, T>) {
         val type = Pair(resourceType, targetType)
 
@@ -105,30 +77,10 @@ class Container : LaikiContainer {
         workflows[type]!!.add(laikiWorkflow)
     }
 
-    /**
-     * Registers a deployer for targets of the specified type.
-     *
-     * Modules must call this during their bootstrap phase to register the deployers they provide.
-     * Deployers are invoked during the deployment phase to create actual infrastructure resources.
-     *
-     * @param type The target type this deployer can handle
-     * @param deployer The deployer implementation to register
-     */
     override fun <T : LaikiTarget> registerDeployer(type: Type<T>, deployer: LaikiDeployer<T>) {
         deployers[type] = deployer
     }
 
-    /**
-     * Registers a pre-processor for resources of the specified type.
-     *
-     * Modules must call this during their bootstrap phase to register the pre-processors they provide.
-     * Pre-processors are invoked during the pre-processing phase to transform or validate resources
-     * before workflows are executed.
-     *
-     * @param type The resource type this pre-processor can handle
-     * @param preProcessor The pre-processor implementation to register
-     * @throws LaikiInternalException if a pre-processor with the same name is already registered for any type
-     */
     override fun <R : LaikiResource> registerPreProcessor(type: Type<R>, preProcessor: LaikiPreProcessor<R>) {
         if (preProcessors.values.any { it.any { it.type == preProcessor.type } }) {
             throw LaikiInternalException("Duplicate pre-processor (based on type): '${preProcessor.type.name}'")
