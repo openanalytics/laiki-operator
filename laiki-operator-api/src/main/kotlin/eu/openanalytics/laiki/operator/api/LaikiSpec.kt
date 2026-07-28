@@ -23,8 +23,7 @@ package eu.openanalytics.laiki.operator.api
 /**
  * Wraps the configuration spec for a resource or target.
  *
- * Provides access to the JSON spec data for a resource or target. The spec is wrapped
- * in an optional since not all resources/targets require a spec.
+ * Provides access to the JSON spec data for a resource or target.
  *
  * @param spec The underlying JSON object containing the configuration, or null if no spec exists
  */

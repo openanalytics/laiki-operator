@@ -27,7 +27,6 @@ package eu.openanalytics.laiki.operator.api
  * the list. Use this when you need to add elements to a JSON list.
  *
  * @param T The type of elements in the list
- * @see LaikiMutableJsonListImpl Internal implementation
  * @see LaikiJsonList For immutable JSON lists
  */
 interface LaikiMutableJsonList<T> : LaikiJsonList<T>, List<T> {

@@ -32,6 +32,7 @@ package eu.openanalytics.laiki.operator.api
  * @see LaikiMutableJsonList For mutable JSON lists
  */
 interface LaikiJsonList<T> : List<T> {
+
     /**
      * Creates a mutable copy of this JSON list.
      *
@@ -52,4 +53,5 @@ interface LaikiJsonList<T> : List<T> {
      * @return A string describing the list's path
      */
     fun path(): String
+
 }

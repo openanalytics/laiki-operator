@@ -26,7 +26,6 @@ package eu.openanalytics.laiki.operator.api
  * Provides all the read operations of [LaikiJsonObject] plus methods for modifying
  * the object. Use this when you need to update or add properties to a JSON object.
  *
- * @see LaikiMutableJsonObjectImpl Internal implementation
  * @see LaikiJsonObject For immutable JSON objects
  */
 interface LaikiMutableJsonObject : LaikiJsonObject, Map<String, Any> {

@@ -24,7 +24,7 @@ package eu.openanalytics.laiki.operator.api
  * Base class for pre-processors that transform resources before workflows process them.
  *
  * Pre-processors allow users to modify or validate resources before the main workflow executes.
- * Each pre-processor is registered for a specific resource type and receives configuration
+ * Each pre-processor is registered for a specific resource type and optionally receives configuration
  * objects that specify when it should run (by target name/namespace).
  *
  * Subclass this to implement custom pre-processing logic for specific resource types.

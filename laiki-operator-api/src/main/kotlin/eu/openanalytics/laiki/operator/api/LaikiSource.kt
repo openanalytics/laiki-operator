@@ -36,7 +36,7 @@ data class LaikiSource(val file: String? = null, val resourceType: Type<out Laik
      * Returns a human-readable location string for this source.
      *
      * If a file is available, returns a file URL (e.g., "file:///path/to/file.yaml").
-     * Otherwise returns "unknown location".
+     * Otherwise, returns "unknown location".
      *
      * @return A string describing the source location
      */

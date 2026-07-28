@@ -23,8 +23,10 @@ package eu.openanalytics.laiki.operator.api
 /**
  * Exception thrown for internal logic errors.
  *
- * Use this exception to indicate that an internal assumption was violated
+ * Used to indicate that an internal assumption was violated
  * or an unexpected error occurred during processing.
+ *
+ * If the exception was caused by invalid configuration [LaikiValidationException] is used.
  *
  * @param msg The exception message
  * @param cause The underlying cause, if any

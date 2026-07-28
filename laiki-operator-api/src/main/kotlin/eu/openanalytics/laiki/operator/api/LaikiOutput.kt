@@ -82,8 +82,8 @@ interface LaikiOutput {
     /**
      * Registers a resource with Laiki for tracking and reporting.
      *
-     * This should be called when creating new targets based on a resource to track
-     * the relationship between original input and generated outputs.
+     * This should be called when creating new resources in targets.
+     * Tracks the relationship between original input and generated outputs.
      *
      * @param resourceNameOrId The name or ID of the original resource
      * @param resourceType The type of the resource (e.g., "shiny-app", "crane-report")

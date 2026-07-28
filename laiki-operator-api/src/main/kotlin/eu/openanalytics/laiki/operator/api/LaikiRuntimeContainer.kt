@@ -20,9 +20,15 @@
  */
 package eu.openanalytics.laiki.operator.api
 
+/**
+ * Container to store all runtime configuration: resources, targets and pre-processor configs.
+ * Laiki parses the input configuration and stores the objects in this container.
+ *
+ * @see [LaikiContainer] for storing objects created by modules.
+ */
 interface LaikiRuntimeContainer {
 
-    fun <T : LaikiTarget> createTargetsProvider(type: Type<T>): LaikiTargetsProvider<T>
+    fun <T : LaikiTarget> createTargetsProvider(type: Type<T>): LaikiTargetsProvider<T> // TODO
 
 }
 

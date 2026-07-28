@@ -28,7 +28,6 @@ package eu.openanalytics.laiki.operator.api
  *
  * Subclass this to implement custom workflow logic for specific resource types.
  *
- * @param name The unique identifier for this workflow, used for logging and debugging
  * @param R The type of resources this workflow processes
  * @param T The type of targets this workflow creates or updates
  */

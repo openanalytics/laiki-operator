@@ -23,7 +23,7 @@ package eu.openanalytics.laiki.operator.api
 /**
  * The main Laiki API interface that provides access to all core functionality.
  *
- * Users interact with Laiki through this interface to create JSON structures, parse json patches,
+ * Users interact with Laiki through this interface to create JSON structures, parse JSON patches,
  * write JSON data, and execute the main workflow via [run].
  *
  * @see laiki Global access to the Laiki instance
