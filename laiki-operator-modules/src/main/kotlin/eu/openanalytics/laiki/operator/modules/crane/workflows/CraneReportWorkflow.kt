@@ -20,6 +20,7 @@
  */
 package eu.openanalytics.laiki.operator.modules.crane.workflows
 
+import eu.openanalytics.laiki.operator.api.CT
 import eu.openanalytics.laiki.operator.api.LaikiTargets
 import eu.openanalytics.laiki.operator.api.LaikiWorkflow
 import eu.openanalytics.laiki.operator.modules.crane.CraneReport
@@ -37,7 +38,7 @@ import eu.openanalytics.laiki.operator.modules.crane.targets.CraneTarget
  * @see CraneReport CraneReport resource type
  * @see CraneTarget CraneTarget target type
  */
-class CraneReportWorkflow : LaikiWorkflow<CraneReport, CraneTarget>("CraneReportWorkflow") {
+class CraneReportWorkflow : LaikiWorkflow<CraneReport, CraneTarget>(CT<CraneReportWorkflow>()) {
 
     /**
      * Process a CraneReport resource and add it to the matching Crane target.
@@ -52,7 +53,7 @@ class CraneReportWorkflow : LaikiWorkflow<CraneReport, CraneTarget>("CraneReport
      */
     override fun process(resource: CraneReport, targets: LaikiTargets<CraneTarget>) = runCatching {
         val spec = resource.spec.getSpec()
-        targets.getMatchingTarget(resource).addReport(resource.repository, spec, resource.metadata.src.copy(workflow = name))
+        targets.getMatchingTarget(resource).addReport(resource.repository, spec, resource.metadata.src.copy(workflow = type))
     }
 
 }

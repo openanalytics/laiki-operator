@@ -54,7 +54,7 @@ class WorkflowRunner(private val container: Container) {
     fun run(resources: Resources, targets: Targets) = runCatching {
         for (resourceType in container.getResourceTypes()) {
             for (targetType in container.getTargetTypes()) {
-                runWorkflow(resourceType.value, targetType.key, targetType.value, container, resources, targets).orThrow()
+                runWorkflow(resourceType, targetType, container, resources, targets).orThrow()
             }
         }
     }
@@ -67,7 +67,6 @@ class WorkflowRunner(private val container: Container) {
      * create new targets based on the resources they receive.
      *
      * @param resourceType The resource type to process
-     * @param targetTypeName The human-readable name of the target type
      * @param targetType The target type to use
      * @param container The container for accessing workflow and target data
      * @param resources The resources to process
@@ -75,7 +74,6 @@ class WorkflowRunner(private val container: Container) {
      * @return A [Result] indicating success or containing error information
      */
     private fun <R : LaikiResource, T : LaikiTarget> runWorkflow(resourceType: Type<R>,
-                                                                 targetTypeName: String,
                                                                  targetType: Type<T>,
                                                                  container: Container,
                                                                  resources: Resources,
@@ -85,11 +83,11 @@ class WorkflowRunner(private val container: Container) {
             val resourcesForType = resources.get(resourceType)
             val laikiTargets = targets.get(targetType)
             if (laikiTargets == null) {
-                laiki.output.warn("No targets found for target type '${targetTypeName}', ignoring workflow '${workflow.name}'")
+                laiki.output.warn("No targets found for target type '${targetType.name}', ignoring workflow '${workflow.type.name}'")
                 continue
             }
             for (resource in resourcesForType) {
-                workflow.process(resource, laikiTargets).orThrow { "Error processing resource defined at: '${resource.metadata.src.location()}' using workflow: '${workflow.name}', error: ${it.message}" }
+                workflow.process(resource, laikiTargets).orThrow { "Error processing resource defined at: '${resource.metadata.src.location()}' using workflow: '${workflow.type.name}', error: ${it.message}" }
             }
         }
     }

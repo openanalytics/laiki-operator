@@ -125,7 +125,7 @@ class Parser(private val container: Container) {
         if (dto.laikiMetadata.targetNamespace == null) {
             return Result.validationError("a resource must specify 'laiki-metadata.target-namespace")
         }
-        val metadata = LaikiResourceMetadata(type, resourceType, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, LaikiSource(file = file.path, resourceType = resourceType))
+        val metadata = LaikiResourceMetadata(type, resourceType, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, LaikiSource(file = file.path, resourceType = type))
         val spec = LaikiSpec(dto.laikiSpec)
         val resource = createResource(type, spec, metadata)
         return container.resources.add(type, resource)
@@ -191,18 +191,17 @@ class Parser(private val container: Container) {
      */
     private fun parsePreProcessorConfig(dto: LaikiResourceDto, file: File): Result<Unit> = runCatching {
         val preProcessorName = dto.laikiMetadata.preProcessorName ?: return Result.error("PreProcessorName cannot be null")
-        val preProcessor = container.getPreProcessor(preProcessorName) ?: return Result.validationError("Unknown pre-processor-name: '${preProcessorName}'")
+        val type = container.getPreProcessorType(preProcessorName) ?: return Result.validationError("Unknown pre-processor-name: '${preProcessorName}'")
         if (dto.laikiMetadata.namespace != null) {
             return Result.validationError("a pre-processor-config should not specify 'laiki-metadata.namespace'")
         }
         if (dto.laikiMetadata.name == null) {
             return Result.validationError("a pre-processor-config must specify 'laiki-metadata.name'")
         }
-        // TODO pass something to LaikiSource?
-        val metadata = LaikiPreProcessorConfigMetadata(preProcessor.type, dto.laikiMetadata.name, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, LaikiSource(file = file.path))
+        val metadata = LaikiPreProcessorConfigMetadata(type, dto.laikiMetadata.name, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, LaikiSource(file = file.path))
         val spec = LaikiSpec(dto.laikiSpec)
-        val preProcessorConfig = createPreProcessorConfig(preProcessor.type, spec, metadata)
-        container.preProcessorConfigs.add(preProcessor.type, preProcessorConfig)
+        val preProcessorConfig = createPreProcessorConfig(type, spec, metadata)
+        container.preProcessorConfigs.add(type, preProcessorConfig)
         return Result.success()
     }
 
@@ -215,7 +214,7 @@ class Parser(private val container: Container) {
      * @return The created configuration instance
      */
     private fun <T : LaikiPreProcessor<out LaikiResource>> createPreProcessorConfig(type: Type<T>, spec: LaikiSpec, metadata: LaikiPreProcessorConfigMetadata): LaikiPreProcessorConfig<T> {
-        return LaikiPreProcessorConfig<T>(metadata, spec)
+        return LaikiPreProcessorConfig(metadata, spec)
     }
 
 

@@ -20,6 +20,7 @@
  */
 package eu.openanalytics.laiki.operator.modules.shinyproxy.workflows
 
+import eu.openanalytics.laiki.operator.api.CT
 import eu.openanalytics.laiki.operator.api.LaikiTargets
 import eu.openanalytics.laiki.operator.api.LaikiTargetsProvider
 import eu.openanalytics.laiki.operator.api.LaikiValidationException
@@ -41,7 +42,7 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.targets.ShinyProxyTarg
  * @see CraneReport CraneReport resource type
  * @see ShinyProxyTarget ShinyProxyTarget target type (output)
  */
-class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTargetsProvider<CraneTarget>) : LaikiWorkflow<CraneReport, ShinyProxyTarget>("CraneReportToShinyAppWorkflow") {
+class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTargetsProvider<CraneTarget>) : LaikiWorkflow<CraneReport, ShinyProxyTarget>(CT<CraneReportToShinyAppWorkflow>()) {
 
     /**
      * Convert a CraneReport resource to a ShinyProxy application configuration.
@@ -82,7 +83,7 @@ class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTarge
         val url = craneTarget.getUrlToReport(resource)
         result.add("external-url", url)
 
-        shinyProxyTarget.addShinyProxyApp(result, resource.metadata.src.copy(workflow = name))
+        shinyProxyTarget.addShinyProxyApp(result, resource.metadata.src.copy(workflow = type))
     }
 
 }

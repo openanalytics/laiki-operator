@@ -42,9 +42,9 @@ class Resources() {
      *
      * @param resourceTypes A map of resource type names to [Type] instances
      */
-    fun init(resourceTypes: Map<String, Type<out LaikiResource>>) {
+    fun init(resourceTypes: Collection<Type<out LaikiResource>>) {
         for (type in resourceTypes) {
-            resources[type.value] = arrayListOf()
+            resources[type] = arrayListOf()
         }
     }
 

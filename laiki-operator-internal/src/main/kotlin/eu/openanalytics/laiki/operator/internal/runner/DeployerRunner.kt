@@ -49,7 +49,7 @@ class DeployerRunner(private val container: Container) {
      * @return A [Result] indicating success or containing error information
      */
     suspend fun run(targets: Targets) = runCatching {
-        for (type in container.getTargetTypes().values) {
+        for (type in container.getTargetTypes()) {
             deploy(type, container, targets).orThrow()
         }
     }

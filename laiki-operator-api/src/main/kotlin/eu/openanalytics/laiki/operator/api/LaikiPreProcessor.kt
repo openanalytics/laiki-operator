@@ -31,9 +31,8 @@ package eu.openanalytics.laiki.operator.api
  *
  * @param R The type of resources this pre-processor handles
  * @param type The type descriptor for this pre-processor class
- * @param name The unique identifier for this pre-processor, used for logging and error reporting
  */
-abstract class LaikiPreProcessor<R : LaikiResource>(val type: Type<out LaikiPreProcessor<out LaikiResource>>, val name: String) {
+abstract class LaikiPreProcessor<R : LaikiResource>(val type: Type<out LaikiPreProcessor<out LaikiResource>>) {
 
     /**
      * Processes a resource and returns a transformed version.

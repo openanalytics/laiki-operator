@@ -23,21 +23,23 @@ package eu.openanalytics.laiki.operator.api
 /**
  * A type descriptor for type references.
  *
- * Used to reference types by their class name
+ * Used to make the code as statically typed as possible (during compile time).
+ * The name is used inside configuration files.
+ * During parsing of the configuration files, the correct [Type] is associated.
  *
- * @param name The fully qualified class name of the type
+ * @param name The simple class name of the type
  */
 data class Type<T>(val name: String)
 
 /**
  * Creates a [Type] instance for the reified type parameter.
  *
+ * CT is short for CreateType.
  * This is a convenience function for creating type references without
  * needing to explicitly specify the type when the compiler can infer it.
  *
  * @return A [Type] instance for the reified type T
  */
-// short for CreateType
 inline fun <reified T> CT(): Type<T> {
-    return Type(T::class.java.name)
+    return Type(T::class.java.simpleName)
 }

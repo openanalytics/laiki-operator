@@ -63,16 +63,15 @@ class Container : LaikiContainer {
      *
      *_modules_ must call this during their bootstrap phase to register the target types they provide.
      *
-     * @param name The unique name for this target type
      * @param type The [Type] instance representing this target type
      * @param factory The factory function to create instances of this target type
      * @throws LaikiInternalException if a target type with the same name is already registered
      */
-    override fun <T : LaikiTarget> registerTargetType(name: String, type: Type<T>, factory: TargetFactory<T>) {
-        if (targetTypes.containsKey(name)) {
-            throw LaikiInternalException("Duplicate target type: '${name}'")
+    override fun <T : LaikiTarget> registerTargetType(type: Type<T>, factory: TargetFactory<T>) {
+        if (targetTypes.containsKey(type.name)) {
+            throw LaikiInternalException("Duplicate target type: '${type.name}'")
         }
-        targetTypes[name] = type
+        targetTypes[type.name] = type
         targetFactories[type] = factory
     }
 
@@ -81,16 +80,15 @@ class Container : LaikiContainer {
      *
      * Modules must call this during their bootstrap phase to register the resource types they provide.
      *
-     * @param name The unique name for this resource type
      * @param type The [Type] instance representing this resource type
      * @param factory The factory function to create instances of this resource type
      * @throws LaikiInternalException if a resource type with the same name is already registered
      */
-    override fun <T : LaikiResource> registerResourceType(name: String, type: Type<T>, factory: ResourceFactory<T>) {
-        if (resourceTypes.containsKey(name)) {
-            throw LaikiInternalException("Duplicate resource type: '${name}'")
+    override fun <T : LaikiResource> registerResourceType(type: Type<T>, factory: ResourceFactory<T>) {
+        if (resourceTypes.containsKey(type.name)) {
+            throw LaikiInternalException("Duplicate resource type: '${type.name}'")
         }
-        resourceTypes[name] = type
+        resourceTypes[type.name] = type
         resourcesFactories[type] = factory
     }
 
@@ -138,8 +136,8 @@ class Container : LaikiContainer {
      * @throws LaikiInternalException if a pre-processor with the same name is already registered for any type
      */
     override fun <R : LaikiResource> registerPreProcessor(type: Type<R>, preProcessor: LaikiPreProcessor<R>) {
-        if (preProcessors.values.any { it.any { it.name == preProcessor.name } }) {
-            throw LaikiInternalException("Duplicate pre-processor (based on name): '${preProcessor.name}'")
+        if (preProcessors.values.any { it.any { it.type == preProcessor.type } }) {
+            throw LaikiInternalException("Duplicate pre-processor (based on type): '${preProcessor.type.name}'")
         }
         if (!preProcessors.containsKey(type)) {
             preProcessors[type] = arrayListOf()
@@ -160,12 +158,12 @@ class Container : LaikiContainer {
     }
 
     /**
-     * Returns all registered resource types with their names.
+     * Returns all registered resource types
      *
-     * @return A map from type names to [Type] instances
+     * @return A list with all registered resource types
      */
-    fun getResourceTypes(): Map<String, Type<out LaikiResource>> {
-        return resourceTypes
+    fun getResourceTypes(): Collection<Type<out LaikiResource>> {
+        return resourceTypes.values
     }
 
     /**
@@ -230,12 +228,12 @@ class Container : LaikiContainer {
     }
 
     /**
-     * Returns all registered target types with their names.
+     * Returns all registered target types
      *
-     * @return A map from type names to [Type] instances
+     * @return A list of all registered targets
      */
-    fun getTargetTypes(): Map<String, Type<out LaikiTarget>> {
-        return targetTypes
+    fun getTargetTypes(): Collection<Type<out LaikiTarget>> {
+        return targetTypes.values
     }
 
     /**
@@ -266,11 +264,11 @@ class Container : LaikiContainer {
     /**
      * Returns the pre-processor with the specified name.
      *
-     * @param name The name of the pre-processor to find
+     * @param type The pre-processor type name to look up
      * @return A [LaikiPreProcessor] instance or null if not found
      */
-    fun getPreProcessor(name: String): LaikiPreProcessor<out LaikiResource>? {
-        return preProcessors.values.firstNotNullOfOrNull { it.firstOrNull { it.name == name } }
+    fun getPreProcessorType(type: String): Type<out LaikiPreProcessor<out LaikiResource>>? {
+        return preProcessors.values.firstNotNullOfOrNull { it.firstOrNull { it.type.name == type } }?.type
     }
 
     /**

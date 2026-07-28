@@ -20,6 +20,7 @@
  */
 package eu.openanalytics.laiki.operator.modules.crane.workflows
 
+import eu.openanalytics.laiki.operator.api.CT
 import eu.openanalytics.laiki.operator.api.LaikiTargets
 import eu.openanalytics.laiki.operator.api.LaikiWorkflow
 import eu.openanalytics.laiki.operator.modules.crane.targets.CraneTarget
@@ -36,7 +37,7 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
  * @see ShinyProxyApp ShinyProxyApp resource type
  * @see CraneTarget CraneTarget target type
  */
-class CraneRepositoryForShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, CraneTarget>("CraneRepositoryForShinyProxyAppWorkflow") {
+class CraneRepositoryForShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, CraneTarget>(CT<CraneRepositoryForShinyProxyAppWorkflow>()) {
 
     /**
      * Process a ShinyProxyApp resource with a Crane data repository configuration.

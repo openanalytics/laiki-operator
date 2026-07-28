@@ -40,7 +40,7 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
  * @property name The unique identifier for this pre-processor
  * @see ShinyProxyApp ShinyProxyApp resource type
  */
-class ShinyProxyAppGetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppGetMostRecentTagFromEcr>(), "GetMostRecentTagFromEcr") {
+class ShinyProxyAppGetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppGetMostRecentTagFromEcr>()) {
 
     /**
      * Process a ShinyProxyApp resource and retrieve the most recent ECR tag.

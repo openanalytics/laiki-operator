@@ -59,7 +59,7 @@ class Bootstrap : LaikiModuleBootstrap {
      */
     override fun bootstrap(laikiContainer: LaikiContainer) {
         laikiContainer.registerWorkflow(CT(), CT(), ShinyProxyAppToPrePullerWorkflow())
-        laikiContainer.registerTargetType("PrePuller", CT(), ::PrePullerTarget)
+        laikiContainer.registerTargetType(CT(), ::PrePullerTarget)
         laikiContainer.registerDeployer(CT(), PrePullerDeployer())
     }
 

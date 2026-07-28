@@ -54,7 +54,7 @@ class PreProcessorRunner(private val container: Container) {
     fun run(resources: Resources): Result<Resources> = runCatching {
         val result = Resources()
         result.init(container.getResourceTypes())
-        for (resourceType in container.getResourceTypes().values) {
+        for (resourceType in container.getResourceTypes()) {
             val preProcessedResources = runPreProcessor(resourceType, resources).getOrThrow()
             result.addAll(resourceType, preProcessedResources).orThrow()
         }
@@ -81,7 +81,7 @@ class PreProcessorRunner(private val container: Container) {
             var result = it
             for (preProcessor in preProcessors) {
                 val preProcessorConfigs = container.getPreProcessorConfigs(preProcessor.type, it)
-                result = preProcessor.process(result, preProcessorConfigs).getOrThrow { e -> "Error pre-processing resource: '${it.metadata.src}' using pre-processor '${preProcessor.name}', error: ${e.message}" }
+                result = preProcessor.process(result, preProcessorConfigs).getOrThrow { e -> "Error pre-processing resource: '${it.metadata.src}' using pre-processor '${preProcessor.type.name}', error: ${e.message}" }
             }
             result
         })

@@ -30,7 +30,7 @@ package eu.openanalytics.laiki.operator.api
  * @param resourceType The type of resource, or null if not known
  * @param workflow The name of the workflow that processed this resource, or null if not processed
  */
-data class LaikiSource(val file: String? = null, val resourceType: String? = null, val workflow: String? = null) {
+data class LaikiSource(val file: String? = null, val resourceType: Type<out LaikiResource>? = null, val workflow: Type<out LaikiWorkflow<out LaikiResource, out LaikiTarget>>? = null) {
 
     /**
      * Returns a human-readable location string for this source.

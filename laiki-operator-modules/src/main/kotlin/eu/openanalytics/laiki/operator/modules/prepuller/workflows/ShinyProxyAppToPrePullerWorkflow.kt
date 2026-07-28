@@ -20,6 +20,7 @@
  */
 package eu.openanalytics.laiki.operator.modules.prepuller.workflows
 
+import eu.openanalytics.laiki.operator.api.CT
 import eu.openanalytics.laiki.operator.api.LaikiTargets
 import eu.openanalytics.laiki.operator.api.LaikiWorkflow
 import eu.openanalytics.laiki.operator.api.success
@@ -39,7 +40,7 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
  * @see ShinyProxyApp ShinyProxyApp resource type
  * @see PrePullerTarget PrePullerTarget target type
  */
-class ShinyProxyAppToPrePullerWorkflow : LaikiWorkflow<ShinyProxyApp, PrePullerTarget>("ShinyProxyAppToPrePullerWorkflow") {
+class ShinyProxyAppToPrePullerWorkflow : LaikiWorkflow<ShinyProxyApp, PrePullerTarget>(CT<ShinyProxyAppToPrePullerWorkflow>()) {
 
     /**
      * Process a ShinyProxyApp resource and extract its container image for pre-pulling.
@@ -60,7 +61,7 @@ class ShinyProxyAppToPrePullerWorkflow : LaikiWorkflow<ShinyProxyApp, PrePullerT
         if (!image.contains("#{")) {
             // assume there is only one pre puller target
             val target = targets.iterator().next()
-            target.addImage(image, resource.metadata.src.copy(workflow = name))
+            target.addImage(image, resource.metadata.src.copy(workflow = type))
         }
     }
 

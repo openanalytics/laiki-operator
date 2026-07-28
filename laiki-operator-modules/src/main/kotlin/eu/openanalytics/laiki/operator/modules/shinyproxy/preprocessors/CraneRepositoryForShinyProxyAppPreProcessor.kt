@@ -31,7 +31,7 @@ import eu.openanalytics.laiki.operator.api.assertType
 import eu.openanalytics.laiki.operator.api.laiki
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 
-class CraneRepositoryForShinyProxyAppPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<CraneRepositoryForShinyProxyAppPreProcessor>(), "CraneRepositoryForShinyProxyAppPreProcessor") {
+class CraneRepositoryForShinyProxyAppPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<CraneRepositoryForShinyProxyAppPreProcessor>()) {
 
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> {
         val craneSpec = resource.spec.getSpec().getObjectOrNull("crane-data-repository")

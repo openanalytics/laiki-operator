@@ -25,9 +25,9 @@ typealias TargetFactory<T> = (LaikiSpec, LaikiTargetMetadata) -> T
 
 interface LaikiContainer {
 
-    fun <T : LaikiResource> registerResourceType(name: String, type: Type<T>, factory: ResourceFactory<T>)
+    fun <T : LaikiResource> registerResourceType(type: Type<T>, factory: ResourceFactory<T>)
 
-    fun <T : LaikiTarget> registerTargetType(name: String, type: Type<T>, factory: TargetFactory<T>)
+    fun <T : LaikiTarget> registerTargetType(type: Type<T>, factory: TargetFactory<T>)
 
     fun <R : LaikiResource, T : LaikiTarget> registerWorkflow(resourceType: Type<R>, targetType: Type<T>, laikiWorkflow: LaikiWorkflow<R, T>)
 

@@ -20,6 +20,7 @@
  */
 package eu.openanalytics.laiki.operator.modules.shinyproxy.workflows
 
+import eu.openanalytics.laiki.operator.api.CT
 import eu.openanalytics.laiki.operator.api.LaikiTargets
 import eu.openanalytics.laiki.operator.api.LaikiWorkflow
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
@@ -36,7 +37,7 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.targets.ShinyProxyTarg
  * @see ShinyProxyApp ShinyProxyApp resource type
  * @see ShinyProxyTarget ShinyProxyTarget target type
  */
-class ShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, ShinyProxyTarget>("ShinyProxyAppWorkflow") {
+class ShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, ShinyProxyTarget>(CT<ShinyProxyAppWorkflow>()) {
 
     /**
      * Process a ShinyProxyApp resource and add it to the matching ShinyProxy target.
@@ -51,7 +52,7 @@ class ShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, ShinyProxyTarget>("Sh
      */
     override fun process(resource: ShinyProxyApp, targets: LaikiTargets<ShinyProxyTarget>) = runCatching {
         val spec = resource.spec.getSpec()
-        targets.getMatchingTarget(resource).addShinyProxyApp(spec, resource.metadata.src.copy(workflow = name))
+        targets.getMatchingTarget(resource).addShinyProxyApp(spec, resource.metadata.src.copy(workflow = type))
     }
 
 }

@@ -32,7 +32,7 @@ package eu.openanalytics.laiki.operator.api
  * @param R The type of resources this workflow processes
  * @param T The type of targets this workflow creates or updates
  */
-abstract class LaikiWorkflow<R : LaikiResource, T : LaikiTarget>(val name: String) {
+abstract class LaikiWorkflow<R : LaikiResource, T : LaikiTarget>(val type: Type<out LaikiWorkflow<out LaikiResource, out LaikiTarget>>) {
 
     /**
      * Processes a resource and creates or updates targets accordingly.

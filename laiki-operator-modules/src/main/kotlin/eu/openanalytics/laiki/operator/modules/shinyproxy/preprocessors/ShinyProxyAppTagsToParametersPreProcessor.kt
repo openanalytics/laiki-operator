@@ -32,7 +32,7 @@ import eu.openanalytics.laiki.operator.api.validationError
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 import eu.openanalytics.laiki.operator.modules.shinyproxy.support.parseDockerImage
 
-class ShinyProxyAppTagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppTagsToParametersPreProcessor>(), "TagsToParametersPreProcessor") {
+class ShinyProxyAppTagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppTagsToParametersPreProcessor>()) {
 
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> = runCatching {
         val result = resource.spec.getSpec().toMutable()

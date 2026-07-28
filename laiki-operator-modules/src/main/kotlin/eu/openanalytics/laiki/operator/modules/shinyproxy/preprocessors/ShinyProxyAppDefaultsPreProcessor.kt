@@ -33,7 +33,7 @@ import eu.openanalytics.laiki.operator.api.equalsFuzzyKey
 import eu.openanalytics.laiki.operator.api.laiki
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 
-class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppDefaultsPreProcessor>(), "ShinyProxyAppDefaultsPreProcessor") {
+class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< ShinyProxyAppDefaultsPreProcessor>()) {
 
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> = runCatching {
         val result = resource.spec.getSpec().toMutable()

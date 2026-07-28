@@ -38,7 +38,7 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.workflows.ShinyProxyAp
  *
  * This module provides the core ShinyProxy functionality for the Laiki operator:
  * - ShinyProxyApp resource type for application definitions
- - ShinyProxy target type for deployment configurations
+- ShinyProxy target type for deployment configurations
  * - Workflows to process applications and convert Crane reports
  * - Deployer to create ShinyProxy custom resources in Kubernetes
  * - Pre-processors for tags, defaults, and Crane repository support
@@ -73,8 +73,8 @@ class Bootstrap : LaikiModuleBootstrap {
      * @param laikiContainer The Laiki container to register components with
      */
     override fun bootstrap(laikiContainer: LaikiContainer) {
-        laikiContainer.registerResourceType("ShinyProxyApp", CT(), ::ShinyProxyApp) // TODO
-        laikiContainer.registerTargetType("ShinyProxy", CT(), ::ShinyProxyTarget)
+        laikiContainer.registerResourceType(CT(), ::ShinyProxyApp)
+        laikiContainer.registerTargetType(CT(), ::ShinyProxyTarget)
 
         laikiContainer.registerWorkflow(CT(), CT(), ShinyProxyAppWorkflow())
         laikiContainer.registerWorkflow(CT(), CT(),
