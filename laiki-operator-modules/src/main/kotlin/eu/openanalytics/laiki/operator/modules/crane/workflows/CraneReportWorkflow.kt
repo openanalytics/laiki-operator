@@ -34,7 +34,6 @@ import eu.openanalytics.laiki.operator.modules.crane.targets.CraneTarget
  * resulting configurations are then deployed by the CraneDeployer as part of the
  * Crane ConfigMap.
  *
- * @property name The unique identifier for this workflow
  * @see CraneReport CraneReport resource type
  * @see CraneTarget CraneTarget target type
  */

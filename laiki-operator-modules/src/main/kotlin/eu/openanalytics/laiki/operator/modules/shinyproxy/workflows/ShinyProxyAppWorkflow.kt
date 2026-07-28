@@ -32,10 +32,6 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.targets.ShinyProxyTarg
  * This workflow takes ShinyProxyApp resources (which describe Shiny applications to be deployed)
  * and adds their configurations to the appropriate ShinyProxy targets. The resulting
  * configurations are then deployed by the ShinyProxyDeployer.
- *
- * @property name The unique identifier for this workflow
- * @see ShinyProxyApp ShinyProxyApp resource type
- * @see ShinyProxyTarget ShinyProxyTarget target type
  */
 class ShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, ShinyProxyTarget>(CT<ShinyProxyAppWorkflow>()) {
 

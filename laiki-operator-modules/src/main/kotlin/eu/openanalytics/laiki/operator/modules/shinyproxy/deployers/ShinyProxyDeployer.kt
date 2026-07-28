@@ -37,11 +37,9 @@ import java.time.OffsetDateTime
  * Deploys ShinyProxy configurations to Kubernetes.
  *
  * This deployer creates or updates ShinyProxy custom resources in Kubernetes,
- * which are then handled by the ShinyProxy Kubernetes operator to deploy the
- * Shiny applications. The deployer waits for the deployment to complete and
+ * which are then handled by the ShinyProxy Operator to deploy the
+ * applications. The deployer waits for the deployment to complete and
  * reports success or failure.
- *
- * @see ShinyProxyTarget ShinyProxyTarget target type that holds application configurations
  */
 class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
 
@@ -54,7 +52,7 @@ class ShinyProxyDeployer : LaikiDeployer<ShinyProxyTarget>() {
      * 3. Watches for events to track deployment progress
      * 4. Waits for instance creation and readiness
      *
-     * The function uses event监听 to track deployment progress and reports
+     * The function uses events to track deployment progress and reports
      * success or failure with timing information.
      *
      * @param target The ShinyProxy target with configurations to deploy

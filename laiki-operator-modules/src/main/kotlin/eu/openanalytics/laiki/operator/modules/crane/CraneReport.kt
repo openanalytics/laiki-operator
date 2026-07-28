@@ -34,8 +34,6 @@ import eu.openanalytics.laiki.operator.api.LaikiSpec
  *
  * @property spec The Crane report specification containing the name and repository
  * @property metadata The resource metadata including source location and identifiers
- * @see CraneReportWorkflow The workflow that processes CraneReport resources
- * @see CraneTarget The target type that holds Crane configurations
  */
 class CraneReport(spec: LaikiSpec, metadata: LaikiResourceMetadata) : LaikiResource(metadata, spec) {
 
@@ -45,6 +43,7 @@ class CraneReport(spec: LaikiSpec, metadata: LaikiResourceMetadata) : LaikiResou
      * This is the unique identifier for the report within its repository.
      */
     val name: String
+
     /**
      * The name of the Crane repository that contains this report.
      */

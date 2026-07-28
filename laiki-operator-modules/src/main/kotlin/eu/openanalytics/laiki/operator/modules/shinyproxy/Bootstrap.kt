@@ -34,41 +34,12 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.workflows.CraneReportT
 import eu.openanalytics.laiki.operator.modules.shinyproxy.workflows.ShinyProxyAppWorkflow
 
 /**
- * Bootstrap class for the ShinyProxy module, registering resources, workflows, deployers, and pre-processors.
- *
- * This module provides the core ShinyProxy functionality for the Laiki operator:
- * - ShinyProxyApp resource type for application definitions
-- ShinyProxy target type for deployment configurations
- * - Workflows to process applications and convert Crane reports
- * - Deployer to create ShinyProxy custom resources in Kubernetes
- * - Pre-processors for tags, defaults, and Crane repository support
- *
- * ## Components registered
- *
- * - **Resource type**: "ShinyProxyApp" - Shiny application specifications
- * - **Target type**: "ShinyProxy" - ShinyProxy deployment targets
- * - **Workflow**: ShinyProxyAppWorkflow - Processes ShinyProxyApp resources
- * - **Workflow**: CraneReportToShinyAppWorkflow - Converts Crane reports to ShinyProxy apps
- * - **Deployer**: ShinyProxyDeployer - Deploys ShinyProxy configurations
- * - **Pre-processor**: ShinyProxyAppTagsToParametersPreProcessor - Converts tags to parameters
- * - **Pre-processor**: ShinyProxyAppDefaultsPreProcessor - Applies default values
- * - **Pre-processor**: CraneRepositoryForShinyProxyAppPreProcessor - Handles Crane data volumes
- *
- * @see LaikiModuleBootstrap
- * @see ShinyProxyApp ShinyProxyApp resource type
- * @see ShinyProxyTarget ShinyProxyTarget target type
- * @see ShinyProxyDeployer
+ * Bootstrap class for the ShinyProxy module.
  */
 class Bootstrap : LaikiModuleBootstrap {
 
     /**
      * Register ShinyProxy resources, workflows, deployers, and pre-processors with the Laiki container.
-     *
-     * This method registers all components necessary for ShinyProxy functionality:
-     * - Resource and target types for ShinyProxy applications
-     * - Workflows to process applications and convert Crane reports
-     * - Deployer to create ShinyProxy resources in Kubernetes
-     * - Pre-processors for configuration transformation
      *
      * @param laikiContainer The Laiki container to register components with
      */

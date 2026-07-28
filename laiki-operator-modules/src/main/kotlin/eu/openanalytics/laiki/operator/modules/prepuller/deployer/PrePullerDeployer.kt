@@ -34,9 +34,9 @@ import io.fabric8.kubernetes.api.model.apps.DaemonSetBuilder
  * Deploys container image pre-pulling DaemonSets to Kubernetes.
  *
  * This deployer creates Kubernetes DaemonSets that pull container images to all
- * nodes in the cluster before the applications using those images are deployed.
- * This reduces deployment time by pulling images in advance and avoids network
- * bottlenecks during deployment.
+ * nodes in the cluster.
+ * This reduces app startup time by pulling images in advance and avoids network
+ * bottlenecks.
  *
  * The PrePuller creates a DaemonSet with init containers that pull each image,
  * followed by a pause container that keeps the pod running until the next deployment.

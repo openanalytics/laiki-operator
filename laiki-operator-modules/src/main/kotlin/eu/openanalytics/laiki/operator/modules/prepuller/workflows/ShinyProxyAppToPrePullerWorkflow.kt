@@ -36,7 +36,6 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
  *
  * If the image name does not include a tag, "latest" is automatically added.
  *
- * @property name The unique identifier for this workflow
  * @see ShinyProxyApp ShinyProxyApp resource type
  * @see PrePullerTarget PrePullerTarget target type
  */

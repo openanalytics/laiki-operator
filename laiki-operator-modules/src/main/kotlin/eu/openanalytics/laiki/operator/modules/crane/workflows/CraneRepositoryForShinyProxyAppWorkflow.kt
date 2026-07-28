@@ -31,9 +31,7 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
  *
  * This workflow processes ShinyProxyApp resources that specify a `crane-data-repository`
  * property and adds the corresponding data volume configuration to the Crane target.
- * This allows Crane reports to access data volumes mounted in the Crane deployment.
  *
- * @property name The unique identifier for this workflow
  * @see ShinyProxyApp ShinyProxyApp resource type
  * @see CraneTarget CraneTarget target type
  */

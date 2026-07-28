@@ -39,7 +39,6 @@ import eu.openanalytics.laiki.operator.modules.crane.CraneReport
  *
  * @property spec The base Crane configuration template
  * @property metadata Metadata describing this target's identity and source
- * @see CraneDeployer Deployer that creates the ConfigMap for Crane
  */
 class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 
@@ -63,7 +62,6 @@ class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(
      * @param report The report configuration to add
      * @param src The source location of this report definition
      * @throws LaikiValidationException if no repository with this name exists or if a report with the same name already exists
-     * @see laiki.output.addResource Register the report as an output resource
      */
     fun addReport(repository: String, report: LaikiJsonObject, src: LaikiSource) {
         val repo = repositories.getObjectOrNull(repository)?.toMutable() ?: throw LaikiValidationException("No repository '$repository' defined in Crane")
@@ -112,7 +110,6 @@ class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(
      * @param dataVolume The data volume configuration
      * @param src The source location of this data volume definition
      * @throws LaikiValidationException if a repository with this name already exists
-     * @see laiki.output.addResource Register the data volume as an output resource
      */
     fun addDataVolume(name: String, dataVolume: LaikiJsonObject, src: LaikiSource) {
         if (repositories.containsKey(name)) {
@@ -131,7 +128,6 @@ class CraneTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(
      * with only the repositories section populated with the collected data.
      *
      * @return The complete Crane configuration including all repositories and reports
-     * @see CraneDeployer Uses this configuration for deployment
      */
     fun createConfig(): LaikiJsonObject {
         val result = baseConfig.toMutable()

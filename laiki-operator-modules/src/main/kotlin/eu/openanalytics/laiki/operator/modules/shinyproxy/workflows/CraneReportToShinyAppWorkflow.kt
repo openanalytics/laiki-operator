@@ -53,7 +53,7 @@ class CraneReportToShinyAppWorkflow(private val laikiRuntimeContainer: LaikiRunt
      * 4. Constructs the URL path to the report from the Crane target
      * 5. Adds the report as a ShinyProxy app configuration to the ShinyProxy target
      *
-     * The resulting configuration is a ShinyProxy app that serves the Crane report
+     * The resulting configuration is a ShinyProxy app that links to the Crane report
      * through the ShinyProxy interface.
      *
      * @param resource The CraneReport resource to convert

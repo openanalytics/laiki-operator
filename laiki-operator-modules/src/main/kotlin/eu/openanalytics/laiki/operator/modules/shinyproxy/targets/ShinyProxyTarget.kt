@@ -38,7 +38,6 @@ import eu.openanalytics.laiki.operator.api.laiki
  *
  * @property spec The base ShinyProxy configuration template
  * @property metadata Metadata describing this target's identity and source
- * @see ShinyProxyDeployer Deployer that creates the ShinyProxy resource
  */
 class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 
@@ -72,7 +71,6 @@ class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTa
      * @param app The application configuration to add
      * @param src The source location of this application definition
      * @throws LaikiValidationException if an application with the same ID already exists
-     * @see laiki.output.addResource Register the application as an output resource
      */
     fun addShinyProxyApp(app: LaikiJsonObject, src: LaikiSource) {
         val id = app.getStringOrError("id")
@@ -90,12 +88,11 @@ class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTa
      * Create the final ShinyProxy configuration for this target.
      *
      * This function combines all accumulated ShinyProxyApp configurations into
-     * the proxy.specs array of the ShinyProxy configuration. The base configuration
+     * the `proxy.specs` array of the ShinyProxy configuration. The base configuration
      * from the spec is preserved, with only the specs array populated with the
      * collected applications.
      *
      * @return The complete ShinyProxy configuration including all applications
-     * @see ShinyProxyDeployer Uses this configuration for deployment
      */
     fun createConfig(): LaikiMutableJsonObject {
         val res = spec.getSpec().toMutable()

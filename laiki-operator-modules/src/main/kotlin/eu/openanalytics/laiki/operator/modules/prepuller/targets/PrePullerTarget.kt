@@ -34,7 +34,6 @@ import eu.openanalytics.laiki.operator.api.laiki
  *
  * @property spec The PrePuller configuration template
  * @property metadata Metadata describing this target's identity and source
- * @see PrePullerDeployer Deployer that creates the DaemonSet for pre-pulling
  */
 class PrePullerTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTarget(metadata, spec) {
 
@@ -58,7 +57,6 @@ class PrePullerTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTar
      *
      * @param image The container image to pre-pull (with or without tag)
      * @param src The source location of this image reference
-     * @see laiki.output.addResource Register the image as an output resource
      */
     fun addImage(image: String, src: LaikiSource) {
         val fullImage = if (!image.contains(":")) {

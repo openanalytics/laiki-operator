@@ -79,7 +79,6 @@ object k8s {
      *
      * @param resource The Kubernetes resource to extract the annotation from
      * @return The deployment timestamp, or null if the annotation is not present
-     * @see laiki.openanalytics.eu/last-deployment-timestamp
      */
     fun getLaikiLastDeployTimestamp(resource: HasMetadata): OffsetDateTime? {
         val timestamp = resource.metadata?.annotations?.get("laiki.openanalytics.eu/last-deployment-timestamp") ?: return null
@@ -91,7 +90,6 @@ object k8s {
      *
      * @param resource The Kubernetes resource to extract the annotation from
      * @return The config hash string, or null if the annotation is not present
-     * @see laiki.openanalytics.eu/config-hash
      */
     fun getLaikiConfigHash(resource: HasMetadata): String? {
         return resource.metadata?.annotations?.get("laiki.openanalytics.eu/config-hash")

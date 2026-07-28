@@ -36,8 +36,6 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
  * `container-image` resources by looking up the most recent image tag from
  * Amazon Elastic Container Registry (ECR).
  *
- * @property CT The type descriptor for this pre-processor class
- * @property name The unique identifier for this pre-processor
  * @see ShinyProxyApp ShinyProxyApp resource type
  */
 class ShinyProxyAppGetMostRecentTagFromEcr : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppGetMostRecentTagFromEcr>()) {

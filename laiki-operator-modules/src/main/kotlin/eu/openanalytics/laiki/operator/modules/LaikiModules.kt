@@ -32,16 +32,6 @@ import tools.jackson.module.kotlin.kotlinModule
  * all Laiki operator modules, including the Kubernetes client and YAML processing
  * utilities.
  *
- * ## Components
- *
- * - **k8sClient**: Shared Kubernetes client instance for cluster operations
- * - **objectMapper**: YAML mapper configured for Kotlin serialization
- *
- * ## Usage
- *
- * Modules use this singleton to access the Kubernetes cluster and process configuration
- * data. The singleton is lazily initialized and should be closed on shutdown via [close].
- *
  * @see k8sClient The Kubernetes client instance
  * @see objectMapper YAML mapper for configuration processing
  */
