@@ -28,10 +28,11 @@ package eu.openanalytics.laiki.operator.api
  */
 interface LaikiRuntimeContainer {
 
-    fun <T : LaikiTarget> createTargetsProvider(type: Type<T>): LaikiTargetsProvider<T> // TODO
+    /**
+     * Returns the collection of targets of type T, or null if no targets exist.
+     *
+     * @return A [LaikiTargets] collection or null if no targets of this type exist
+     */
+    fun <T: LaikiTarget> getTargets(type: Type<T>): LaikiTargets<T>?
 
-}
-
-inline fun <reified T : LaikiTarget> LaikiRuntimeContainer.createTargetsProvider(): LaikiTargetsProvider<T> {
-    return createTargetsProvider(CT())
 }

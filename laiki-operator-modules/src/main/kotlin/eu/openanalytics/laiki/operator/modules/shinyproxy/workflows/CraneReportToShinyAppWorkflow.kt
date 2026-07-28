@@ -21,8 +21,8 @@
 package eu.openanalytics.laiki.operator.modules.shinyproxy.workflows
 
 import eu.openanalytics.laiki.operator.api.CT
+import eu.openanalytics.laiki.operator.api.LaikiRuntimeContainer
 import eu.openanalytics.laiki.operator.api.LaikiTargets
-import eu.openanalytics.laiki.operator.api.LaikiTargetsProvider
 import eu.openanalytics.laiki.operator.api.LaikiValidationException
 import eu.openanalytics.laiki.operator.api.LaikiWorkflow
 import eu.openanalytics.laiki.operator.modules.crane.CraneReport
@@ -37,12 +37,11 @@ import eu.openanalytics.laiki.operator.modules.shinyproxy.targets.ShinyProxyTarg
  * validates that the Crane target is available and that the report doesn't already
  * exist in the target repository.
  *
- * @property craneTargetsProvider Provider for accessing Crane targets from the workflow
- * @property name The unique identifier for this workflow
+ * @property laikiRuntimeContainer RuntimeContainer to find Crane targets
  * @see CraneReport CraneReport resource type
  * @see ShinyProxyTarget ShinyProxyTarget target type (output)
  */
-class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTargetsProvider<CraneTarget>) : LaikiWorkflow<CraneReport, ShinyProxyTarget>(CT<CraneReportToShinyAppWorkflow>()) {
+class CraneReportToShinyAppWorkflow(private val laikiRuntimeContainer: LaikiRuntimeContainer) : LaikiWorkflow<CraneReport, ShinyProxyTarget>(CT<CraneReportToShinyAppWorkflow>()) {
 
     /**
      * Convert a CraneReport resource to a ShinyProxy application configuration.
@@ -65,7 +64,7 @@ class CraneReportToShinyAppWorkflow(private val craneTargetsProvider: LaikiTarge
         val result = resource.spec.getSpec().toMutable()
 
         val shinyProxyTarget = targets.getMatchingTarget(resource, false)
-        val craneTarget = craneTargetsProvider.getTargets()?.getMatchingTarget(resource) ?: throw LaikiValidationException(
+        val craneTarget = laikiRuntimeContainer.getTargets(CT<CraneTarget>())?.getMatchingTarget(resource) ?: throw LaikiValidationException(
             "No Crane target found"
         )
 

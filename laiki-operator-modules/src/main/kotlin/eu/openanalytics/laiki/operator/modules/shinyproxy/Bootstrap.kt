@@ -24,7 +24,6 @@ import eu.openanalytics.laiki.operator.api.CT
 import eu.openanalytics.laiki.operator.api.LaikiContainer
 import eu.openanalytics.laiki.operator.api.LaikiModuleBootstrap
 import eu.openanalytics.laiki.operator.api.LaikiRuntimeContainer
-import eu.openanalytics.laiki.operator.api.createTargetsProvider
 import eu.openanalytics.laiki.operator.modules.LaikiModules
 import eu.openanalytics.laiki.operator.modules.shinyproxy.deployers.ShinyProxyDeployer
 import eu.openanalytics.laiki.operator.modules.shinyproxy.preprocessors.CraneRepositoryForShinyProxyAppPreProcessor
@@ -78,9 +77,7 @@ class Bootstrap : LaikiModuleBootstrap {
         laikiContainer.registerTargetType(CT(), ::ShinyProxyTarget)
 
         laikiContainer.registerWorkflow(CT(), CT(), ShinyProxyAppWorkflow())
-        laikiContainer.registerWorkflow(CT(), CT(),
-            CraneReportToShinyAppWorkflow(laikiRuntimeContainer.createTargetsProvider())
-        )
+        laikiContainer.registerWorkflow(CT(), CT(), CraneReportToShinyAppWorkflow(laikiRuntimeContainer))
 
         laikiContainer.registerDeployer(CT(), ShinyProxyDeployer())
         laikiContainer.registerPreProcessor(CT(), ShinyProxyAppTagsToParametersPreProcessor())
