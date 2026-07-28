@@ -94,6 +94,8 @@ interface Laiki {
      */
     val output: LaikiOutput
 
+}
+
 /**
  * Global singleton instance of the [Laiki] interface.
  *

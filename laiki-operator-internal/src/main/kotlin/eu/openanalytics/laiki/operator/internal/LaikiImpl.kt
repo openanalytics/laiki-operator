@@ -179,26 +179,28 @@ class LaikiImpl : Laiki {
     val outputImpl = LaikiOutputImpl()
     override val output: LaikiOutput = outputImpl
 
-    /**
-     * Creates and configures the YAML object mapper for parsing and serializing YAML content.
-     *
-     * The mapper is configured with:
-     * - Koltin module support for Kotlin specific features
-     * - KEBAB_CASE property naming strategy
-     * - Custom deserializers for [LaikiJsonObject] and [LaikiJsonList] types
-     *
-     * @return An initialized ObjectMapper instance
-     */
-    fun createObjectMapper(): ObjectMapper {
-        val module = SimpleModule()
-        module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
-        module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
+    companion object {
+        /**
+         * Creates and configures the YAML object mapper for parsing and serializing YAML content.
+         *
+         * The mapper is configured with:
+         * - Koltin module support for Kotlin specific features
+         * - KEBAB_CASE property naming strategy
+         * - Custom deserializers for [LaikiJsonObject] and [LaikiJsonList] types
+         *
+         * @return An initialized ObjectMapper instance
+         */
+        fun createObjectMapper(): ObjectMapper {
+            val module = SimpleModule()
+            module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
+            module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
 
-        return YAMLMapper.builder()
-            .addModule(kotlinModule())
-            .propertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
-            .addModule(module)
-            .build();
+            return YAMLMapper.builder()
+                .addModule(kotlinModule())
+                .propertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
+                .addModule(module)
+                .build();
+        }
+
     }
-
 }

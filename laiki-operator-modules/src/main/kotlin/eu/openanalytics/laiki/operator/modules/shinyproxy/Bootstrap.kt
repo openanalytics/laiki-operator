@@ -73,7 +73,7 @@ class Bootstrap : LaikiModuleBootstrap {
      * @param laikiContainer The Laiki container to register components with
      */
     override fun bootstrap(laikiContainer: LaikiContainer) {
-        laikiContainer.registerResourceType("ShinyProxyApp", CT(), ::ShinyProxyApp)
+        laikiContainer.registerResourceType("ShinyProxyApp", CT(), ::ShinyProxyApp) // TODO
         laikiContainer.registerTargetType("ShinyProxy", CT(), ::ShinyProxyTarget)
 
         laikiContainer.registerWorkflow(CT(), CT(), ShinyProxyAppWorkflow())

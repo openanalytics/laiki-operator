@@ -29,6 +29,7 @@ import kotlin.math.max
  * @param header The column headers for the table
  * @param groupBy The column name to sort and group rows by
  */
+class Table(private val header: List<String>, private val groupBy: String) {
 
     val rows = arrayListOf<List<String>>()
 

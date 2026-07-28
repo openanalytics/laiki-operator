@@ -21,40 +21,6 @@
 package eu.openanalytics.laiki.operator.api
 
 /**
- * Immutable JSON list interface that extends List<T>.
- *
- * Provides type-safe access to list elements with helper methods for
- * computing hashes and paths. Use this when you need to read JSON lists
- * without modification.
- *
- * @param T The type of elements in the list
- * @see Laiki.createJsonList Create an immutable JSON list
- * @see LaikiMutableJsonList For mutable JSON lists
- */
-interface LaikiJsonList<T> : List<T> {
-    /**
-     * Creates a mutable copy of this JSON list.
-     *
-     * @return A new [LaikiMutableJsonList] containing the same data
-     */
-    fun toMutable(): LaikiMutableJsonList<T>
-
-    /**
-     * Computes a hash of this JSON list's contents.
-     *
-     * @return A hash string representing the list's data
-     */
-    fun hash(): String
-
-    /**
-     * Returns the path to this list in the larger JSON structure.
-     *
-     * @return A string describing the list's path
-     */
-    fun path(): String
-}
-
-/**
  * Mutable JSON list interface that extends [LaikiJsonList] and List<T>.
  *
  * Provides all the read operations of [LaikiJsonList] plus methods for modifying

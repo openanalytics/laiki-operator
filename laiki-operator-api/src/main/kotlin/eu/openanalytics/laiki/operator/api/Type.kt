@@ -21,9 +21,9 @@
 package eu.openanalytics.laiki.operator.api
 
 /**
- * A type descriptor for Kubernetes-style type references.
+ * A type descriptor for type references.
  *
- * Used to reference types by their fully qualified class name.
+ * Used to reference types by their class name
  *
  * @param name The fully qualified class name of the type
  */

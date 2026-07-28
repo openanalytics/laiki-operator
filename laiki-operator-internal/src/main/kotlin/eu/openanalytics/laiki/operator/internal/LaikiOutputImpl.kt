@@ -117,7 +117,7 @@ class LaikiOutputImpl : LaikiOutput {
         resources.add(ResourceInfo(resourceNameOrId, resourceType, metadata, src))
     }
 
-    internal fun printResources() {
+    fun printResources() {
         val table = Table(listOf("Resource Type", "Id", "Target Type", "Target Namespace", "Target Name", "Location", "Workflow"), "Resource Type")
         for (resource in resources) {
             table.addRow(listOf(resource.resourceType, resource.resourceNameOrId, resource.targetMetadata.targetType, resource.targetMetadata.namespace, resource.targetMetadata.name, resource.src.location(), resource.src.workflow ?: ""))

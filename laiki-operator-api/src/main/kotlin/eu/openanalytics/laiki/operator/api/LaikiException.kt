@@ -30,25 +30,3 @@ package eu.openanalytics.laiki.operator.api
  * @param cause The underlying cause, if any
  */
 sealed class LaikiException(msg: String, cause: Throwable? = null) : Exception(msg, cause)
-
-/**
- * Exception thrown when input validation fails.
- *
- * Use this exception to indicate that the input configuration is invalid
- * or does not meet expected constraints.
- *
- * @param msg The exception message
- * @param cause The underlying cause, if any
- */
-class LaikiValidationException(msg: String, cause: Throwable? = null) : LaikiException(msg, cause)
-
-/**
- * Exception thrown for internal logic errors.
- *
- * Use this exception to indicate that an internal assumption was violated
- * or an unexpected error occurred during processing.
- *
- * @param msg The exception message
- * @param cause The underlying cause, if any
- */
-class LaikiInternalException(msg: String, cause: Throwable? = null) : LaikiException(msg, cause)
