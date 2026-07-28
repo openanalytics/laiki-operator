@@ -23,6 +23,7 @@ package eu.openanalytics.laiki.operator.modules.crane
 import eu.openanalytics.laiki.operator.api.CT
 import eu.openanalytics.laiki.operator.api.LaikiContainer
 import eu.openanalytics.laiki.operator.api.LaikiModuleBootstrap
+import eu.openanalytics.laiki.operator.api.LaikiRuntimeContainer
 import eu.openanalytics.laiki.operator.modules.LaikiModules
 import eu.openanalytics.laiki.operator.modules.crane.deployers.CraneDeployer
 import eu.openanalytics.laiki.operator.modules.crane.targets.CraneTarget
@@ -61,7 +62,7 @@ class Bootstrap : LaikiModuleBootstrap {
      *
      * @param laikiContainer The Laiki container to register components with
      */
-    override fun bootstrap(laikiContainer: LaikiContainer) {
+    override fun bootstrap(laikiContainer: LaikiContainer, laikiRuntimeContainer: LaikiRuntimeContainer) {
         laikiContainer.registerResourceType(CT(), ::CraneReport)
         laikiContainer.registerTargetType(CT(), ::CraneTarget)
 

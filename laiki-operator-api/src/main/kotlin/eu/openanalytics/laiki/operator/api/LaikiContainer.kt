@@ -35,10 +35,4 @@ interface LaikiContainer {
 
     fun <R : LaikiResource> registerPreProcessor(type: Type<R>, preProcessor: LaikiPreProcessor<R>)
 
-    fun <T : LaikiTarget> createTargetsProvider(type: Type<T>): LaikiTargetsProvider<T>
-
-}
-
-inline fun <reified T : LaikiTarget> LaikiContainer.createTargetsProvider(): LaikiTargetsProvider<T> {
-    return createTargetsProvider(CT())
 }

@@ -23,6 +23,7 @@ package eu.openanalytics.laiki.operator.modules.shinyproxy
 import eu.openanalytics.laiki.operator.api.CT
 import eu.openanalytics.laiki.operator.api.LaikiContainer
 import eu.openanalytics.laiki.operator.api.LaikiModuleBootstrap
+import eu.openanalytics.laiki.operator.api.LaikiRuntimeContainer
 import eu.openanalytics.laiki.operator.api.createTargetsProvider
 import eu.openanalytics.laiki.operator.modules.LaikiModules
 import eu.openanalytics.laiki.operator.modules.shinyproxy.deployers.ShinyProxyDeployer
@@ -72,13 +73,13 @@ class Bootstrap : LaikiModuleBootstrap {
      *
      * @param laikiContainer The Laiki container to register components with
      */
-    override fun bootstrap(laikiContainer: LaikiContainer) {
+    override fun bootstrap(laikiContainer: LaikiContainer, laikiRuntimeContainer: LaikiRuntimeContainer) {
         laikiContainer.registerResourceType(CT(), ::ShinyProxyApp)
         laikiContainer.registerTargetType(CT(), ::ShinyProxyTarget)
 
         laikiContainer.registerWorkflow(CT(), CT(), ShinyProxyAppWorkflow())
         laikiContainer.registerWorkflow(CT(), CT(),
-            CraneReportToShinyAppWorkflow(laikiContainer.createTargetsProvider())
+            CraneReportToShinyAppWorkflow(laikiRuntimeContainer.createTargetsProvider())
         )
 
         laikiContainer.registerDeployer(CT(), ShinyProxyDeployer())

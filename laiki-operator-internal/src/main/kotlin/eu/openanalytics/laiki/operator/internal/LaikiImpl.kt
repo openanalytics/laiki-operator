@@ -135,6 +135,7 @@ class LaikiImpl : Laiki {
 
         try {
             val container = Container()
+            val runtimeContainer = RuntimeContainer()
 
             if (moduleBootstraps.isEmpty()) {
                 laiki.output.fatal("No modules found")
@@ -143,10 +144,11 @@ class LaikiImpl : Laiki {
 
             for (b in moduleBootstraps) {
                 laiki.output.info("Bootstrapping module '${b.name()}'")
-                b.bootstrap(container)
+                b.bootstrap(container, runtimeContainer)
             }
 
-            val parser = Parser(container)
+            runtimeContainer.resources.init(container.getResourceTypes())
+            val parser = Parser(container, runtimeContainer)
             val preProcessorRunner = PreProcessorRunner(container)
             val workflowRunner = WorkflowRunner(container)
             val deployRunner = DeployerRunner(container)
@@ -154,14 +156,14 @@ class LaikiImpl : Laiki {
             parser.parse().orThrow()
 
             laiki.output.stage("Stage 3: executing pre-processors")
-            val resources = preProcessorRunner.run(container.resources).getOrThrow()
+            val resources = preProcessorRunner.run(runtimeContainer.resources, runtimeContainer.preProcessorConfigs).getOrThrow()
 
             laiki.output.stage("Stage 4: executing workflows")
-            workflowRunner.run(resources, container.targets).orThrow()
+            workflowRunner.run(resources, runtimeContainer.targets).orThrow()
 
             outputImpl.printResources()
             laiki.output.stage("Stage 5: deploying resources")
-            deployRunner.run(container.targets).orThrow()
+            deployRunner.run(runtimeContainer.targets).orThrow()
         } catch (e: LaikiValidationException) {
             laiki.output.fatal("Error with input: ${e.message}")
         } catch (e: LaikiInternalException) {

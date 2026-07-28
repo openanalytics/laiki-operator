@@ -43,20 +43,17 @@ import tools.jackson.databind.exc.UnrecognizedPropertyException
 import java.io.File
 
 /**
- * Parses YAML input files and populates the container with resources, targets, and pre-processor configurations.
+ * Parses YAML input files and populates the [RuntimeContainer] with resources, targets, and pre-processor configurations.
  *
  * The parser reads YAML files from the "input" directory and extracts configuration based on
  * the metadata fields specified in each file. Files can contain one of: resources, targets, or pre-processor configurations.
  *
- * @param container The container to populate with parsed configuration
+ * @param container The container containing the available types
+ * @param runtimeContainer The container to populate with parsed configuration
  */
-class Parser(private val container: Container) {
+class Parser(private val container: Container, private val runtimeContainer: RuntimeContainer) {
 
     private val objectMapper = LaikiImpl.createObjectMapper()
-
-    init {
-        container.resources.init(container.getResourceTypes())
-    }
 
     /**
      * Parses all YAML files in the input directory and populates the container.
@@ -128,7 +125,7 @@ class Parser(private val container: Container) {
         val metadata = LaikiResourceMetadata(type, resourceType, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, LaikiSource(file = file.path, resourceType = type))
         val spec = LaikiSpec(dto.laikiSpec)
         val resource = createResource(type, spec, metadata)
-        return container.resources.add(type, resource)
+        return runtimeContainer.resources.add(type, resource)
     }
 
     /**
@@ -164,7 +161,7 @@ class Parser(private val container: Container) {
         if (dto.laikiMetadata.targetNamespace != null) {
             return Result.validationError("a target should not specify 'laiki-metadata.target-namespace")
         }
-        container.targets.add(type, target)
+        runtimeContainer.targets.add(type, target)
         return Result.success()
     }
 
@@ -201,7 +198,7 @@ class Parser(private val container: Container) {
         val metadata = LaikiPreProcessorConfigMetadata(type, dto.laikiMetadata.name, dto.laikiMetadata.targetName, dto.laikiMetadata.targetNamespace, LaikiSource(file = file.path))
         val spec = LaikiSpec(dto.laikiSpec)
         val preProcessorConfig = createPreProcessorConfig(type, spec, metadata)
-        container.preProcessorConfigs.add(type, preProcessorConfig)
+        runtimeContainer.preProcessorConfigs.add(type, preProcessorConfig)
         return Result.success()
     }
 
@@ -216,6 +213,5 @@ class Parser(private val container: Container) {
     private fun <T : LaikiPreProcessor<out LaikiResource>> createPreProcessorConfig(type: Type<T>, spec: LaikiSpec, metadata: LaikiPreProcessorConfigMetadata): LaikiPreProcessorConfig<T> {
         return LaikiPreProcessorConfig(metadata, spec)
     }
-
 
 }

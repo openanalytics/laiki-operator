@@ -40,7 +40,7 @@ interface LaikiModuleBootstrap {
      *
      * @param laikiContainer The container to register components with
      */
-    fun bootstrap(laikiContainer: LaikiContainer)
+    fun bootstrap(laikiContainer: LaikiContainer, laikiRuntimeContainer: LaikiRuntimeContainer)
 
     /**
      * Closes the module and releases any resources.

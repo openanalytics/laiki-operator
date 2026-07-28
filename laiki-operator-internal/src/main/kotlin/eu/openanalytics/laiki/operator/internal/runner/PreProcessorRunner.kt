@@ -20,12 +20,16 @@
  */
 package eu.openanalytics.laiki.operator.internal.runner
 
+import eu.openanalytics.laiki.operator.api.LaikiPreProcessor
+import eu.openanalytics.laiki.operator.api.LaikiPreProcessorConfig
 import eu.openanalytics.laiki.operator.api.LaikiResource
 import eu.openanalytics.laiki.operator.api.Type
 import eu.openanalytics.laiki.operator.api.getOrThrow
 import eu.openanalytics.laiki.operator.api.orThrow
 import eu.openanalytics.laiki.operator.internal.Container
+import eu.openanalytics.laiki.operator.internal.PreProcessorConfigs
 import eu.openanalytics.laiki.operator.internal.Resources
+import eu.openanalytics.laiki.operator.internal.RuntimeContainer
 
 /**
  * Executes pre-processors for all registered resource types.
@@ -51,11 +55,11 @@ class PreProcessorRunner(private val container: Container) {
      * @param resources The resources to pre-process
      * @return A [Result] containing the pre-processed resources or an error
      */
-    fun run(resources: Resources): Result<Resources> = runCatching {
+    fun run(resources: Resources, preProcessorConfigs: PreProcessorConfigs): Result<Resources> = runCatching {
         val result = Resources()
         result.init(container.getResourceTypes())
         for (resourceType in container.getResourceTypes()) {
-            val preProcessedResources = runPreProcessor(resourceType, resources).getOrThrow()
+            val preProcessedResources = runPreProcessor(resourceType, resources, preProcessorConfigs).getOrThrow()
             result.addAll(resourceType, preProcessedResources).orThrow()
         }
         return Result.success(result)
@@ -73,18 +77,31 @@ class PreProcessorRunner(private val container: Container) {
      * @param resources The resources to pre-process
      * @return A [Result] containing the pre-processed resources of type R
      */
-    private fun <R : LaikiResource> runPreProcessor(type: Type<R>, resources: Resources): Result<List<R>> = runCatching {
+    private fun <R : LaikiResource> runPreProcessor(type: Type<R>, resources: Resources, preProcessorConfigs: PreProcessorConfigs): Result<List<R>> = runCatching {
         val preProcessors = container.getPreProcessors(type)
         val resourcesForType = resources.get(type)
 
         return Result.success(resourcesForType.map {
             var result = it
             for (preProcessor in preProcessors) {
-                val preProcessorConfigs = container.getPreProcessorConfigs(preProcessor.type, it)
+                val preProcessorConfigs = getPreProcessorConfigs(preProcessorConfigs, preProcessor.type, it)
                 result = preProcessor.process(result, preProcessorConfigs).getOrThrow { e -> "Error pre-processing resource: '${it.metadata.src}' using pre-processor '${preProcessor.type.name}', error: ${e.message}" }
             }
             result
         })
+    }
+
+    /**
+     * Returns all pre-processor configurations for the given pre-processor type that match
+     * the given resource's metadata.
+     *
+     * @param preProcessorConfigs All pre-processor configs
+     * @param preProcessorType The pre-processor type to get configurations for
+     * @param resource The resource to check matching criteria against
+     * @return A list of matching [LaikiPreProcessorConfig] instances
+     */
+    fun <P : LaikiPreProcessor<out LaikiResource>> getPreProcessorConfigs(preProcessorConfigs: PreProcessorConfigs, preProcessorType: Type<P>, resource: LaikiResource): List<LaikiPreProcessorConfig<P>> {
+        return preProcessorConfigs.getMatchingPreProcessorConfigs(preProcessorType, resource)
     }
 
 }

@@ -24,10 +24,8 @@ import eu.openanalytics.laiki.operator.api.LaikiContainer
 import eu.openanalytics.laiki.operator.api.LaikiDeployer
 import eu.openanalytics.laiki.operator.api.LaikiInternalException
 import eu.openanalytics.laiki.operator.api.LaikiPreProcessor
-import eu.openanalytics.laiki.operator.api.LaikiPreProcessorConfig
 import eu.openanalytics.laiki.operator.api.LaikiResource
 import eu.openanalytics.laiki.operator.api.LaikiTarget
-import eu.openanalytics.laiki.operator.api.LaikiTargetsProvider
 import eu.openanalytics.laiki.operator.api.LaikiWorkflow
 import eu.openanalytics.laiki.operator.api.ResourceFactory
 import eu.openanalytics.laiki.operator.api.TargetFactory
@@ -53,10 +51,6 @@ class Container : LaikiContainer {
     private val workflows: HashMap<Pair<Type<out LaikiResource>, Type<out LaikiTarget>>, ArrayList<LaikiWorkflow<out LaikiResource, out LaikiTarget>>> = hashMapOf()
     private val preProcessors: HashMap<Type<out LaikiResource>, ArrayList<LaikiPreProcessor<out LaikiResource>>> = hashMapOf()
     private val deployers: HashMap<Type<out LaikiTarget>, LaikiDeployer<out LaikiTarget>> = hashMapOf()
-
-    val resources = Resources()
-    val targets = Targets()
-    val preProcessorConfigs = PreProcessorConfigs()
 
     /**
      * Registers a new target type with the specified factory function.
@@ -145,17 +139,6 @@ class Container : LaikiContainer {
         preProcessors[type]!!.add(preProcessor)
     }
 
-    /**
-     * Creates a targets provider for the specified target type.
-     *
-     * Workflows use this to retrieve access to existing targets of a specific type.
-     *
-     * @param type The target type to create a provider for
-     * @return A [LaikiTargetsProvider] instance for the given type
-     */
-    override fun <T : LaikiTarget> createTargetsProvider(type: Type<T>): LaikiTargetsProvider<T> {
-        return LaikiTargetsProviderImpl(targets, type)
-    }
 
     /**
      * Returns all registered resource types
@@ -269,18 +252,6 @@ class Container : LaikiContainer {
      */
     fun getPreProcessorType(type: String): Type<out LaikiPreProcessor<out LaikiResource>>? {
         return preProcessors.values.firstNotNullOfOrNull { it.firstOrNull { it.type.name == type } }?.type
-    }
-
-    /**
-     * Returns all pre-processor configurations for the given pre-processor type that match
-     * the given resource's metadata.
-     *
-     * @param preProcessorType The pre-processor type to get configurations for
-     * @param resource The resource to check matching criteria against
-     * @return A list of matching [LaikiPreProcessorConfig] instances
-     */
-    fun <P : LaikiPreProcessor<out LaikiResource>> getPreProcessorConfigs(preProcessorType: Type<P>, resource: LaikiResource): List<LaikiPreProcessorConfig<P>> {
-        return preProcessorConfigs.getMatchingPreProcessorConfigs(preProcessorType, resource)
     }
 
 }
