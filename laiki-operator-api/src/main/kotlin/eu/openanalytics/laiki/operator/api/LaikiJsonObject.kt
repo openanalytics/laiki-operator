@@ -139,6 +139,32 @@ interface LaikiJsonObject : Map<String, Any> {
     fun getBooleanOrNull(key: String): Boolean?
 
     /**
+     * Gets an integer value, throwing an exception if the property is missing or not a integer.
+     *
+     * @param key The key of the property to retrieve
+     * @return The string value
+     * @throws LaikiValidationException if the property is missing or not a string
+     */
+    fun getIntOrError(key: String): Int
+
+    /**
+     * Gets an integer value, returning null if the property is missing.
+     *
+     * @param key The key of the property to retrieve
+     * @return The string value, or null if not found
+     * @throws LaikiValidationException if the property exists but is not an integer
+     */
+    fun getIntOrNull(key: String): Int?
+
+    /**
+     * Checks if the specified property exists and is an integer.
+     *
+     * @param key The key of the property to check
+     * @return true if the property exists and is a string, false otherwise
+     */
+    fun isInt(key: String): Boolean
+
+    /**
      * Computes a hash of this JSON object's contents.
      *
      * @return A hash string representing the object's data

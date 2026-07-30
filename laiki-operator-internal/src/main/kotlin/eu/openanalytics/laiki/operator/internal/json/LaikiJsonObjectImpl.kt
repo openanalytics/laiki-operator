@@ -216,6 +216,37 @@ internal class LaikiJsonObjectImpl(private val mapie: Map<String, Any>, private 
         throw LaikiValidationException("Optional property '${path}/$key' should be a boolean")
     }
 
+    override fun getIntOrError(key: String): Int {
+        val n = get(key) ?: throw LaikiValidationException("Required property '${path}/$key' not defined")
+        if (n is Int) {
+            return n
+        }
+        if (n is String) {
+            if (n.toIntOrNull() != null) {
+                return n.toInt()
+            }
+        }
+        throw LaikiValidationException("Required property '${path}/$key' should be an integer")
+    }
+
+    override fun getIntOrNull(key: String): Int? {
+        val n = get(key) ?: return null
+        if (n is Int) {
+            return n
+        }
+        if (n is String) {
+            if (n.toIntOrNull() != null) {
+                return n.toInt()
+            }
+        }
+        throw LaikiValidationException("Optional property '${path}/$key' should be an integer")
+    }
+
+    override fun isInt(key: String): Boolean {
+        val n = get(key) ?: throw LaikiValidationException("Required property '${path}/$key' not defined")
+        return n is Int
+    }
+
     /**
      * Creates a mutable copy of this JSON object.
      *

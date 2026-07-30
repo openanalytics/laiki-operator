@@ -96,7 +96,8 @@ class ShinyProxyTarget(spec: LaikiSpec, metadata: LaikiTargetMetadata) : LaikiTa
      */
     fun createConfig(): LaikiMutableJsonObject {
         val res = spec.getSpec().toMutable()
-        res.getObjectOrError("proxy").getOrCreateList("specs").addAll(shinyProxyApps)
+        val orderedApps = shinyProxyApps.sortedBy { it.getIntOrNull("order") ?: Int.MAX_VALUE }
+        res.getObjectOrError("proxy").getOrCreateList("specs").addAll(orderedApps)
 
         return res
     }

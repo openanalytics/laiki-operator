@@ -109,6 +109,12 @@ internal class LaikiMutableJsonObjectImpl(private val map: HashMap<String, Any>,
 
     override fun getBooleanOrNull(key: String): Boolean? = laikiJsonObject.getBooleanOrNull(key)
 
+    override fun getIntOrError(key: String): Int = laikiJsonObject.getIntOrError(key)
+
+    override fun getIntOrNull(key: String): Int? = laikiJsonObject.getIntOrNull(key)
+
+    override fun isInt(key: String): Boolean = laikiJsonObject.isInt(key)
+
     /**
      * Gets or creates a list value for the given key.
      *
