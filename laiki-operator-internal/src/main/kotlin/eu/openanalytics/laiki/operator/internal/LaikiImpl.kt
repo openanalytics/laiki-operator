@@ -40,8 +40,9 @@ import eu.openanalytics.laiki.operator.internal.json.LaikiMutableJsonObjectImpl
 import eu.openanalytics.laiki.operator.internal.runner.DeployerRunner
 import eu.openanalytics.laiki.operator.internal.runner.PreProcessorRunner
 import eu.openanalytics.laiki.operator.internal.runner.WorkflowRunner
-import tools.jackson.databind.ObjectMapper
+import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.PropertyNamingStrategies
+import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.module.SimpleModule
 import tools.jackson.dataformat.yaml.YAMLMapper
 import tools.jackson.module.kotlin.kotlinModule
@@ -59,7 +60,8 @@ import java.util.*
  */
 class LaikiImpl : Laiki {
 
-    private val objectMapper = createObjectMapper()
+    val objectMapper: YAMLMapper
+    val jsonMapper: JsonMapper
 
     /**
      * Creates an immutable JSON object from the provided data.
@@ -112,13 +114,33 @@ class LaikiImpl : Laiki {
     }
 
     /**
+     * Serializes the given data object to a YAML string.
+     *
+     * @param data The object to serialize to YAML
+     * @return A YAML string representation of the provided data
+     */
+    override fun writeYaml(data: Any): String {
+        return objectMapper.writeValueAsString(data)
+    }
+
+    /**
      * Serializes the given data object to a JSON string.
      *
      * @param data The object to serialize to JSON
      * @return A JSON string representation of the provided data
      */
     override fun writeJson(data: Any): String {
-        return objectMapper.writeValueAsString(data)
+        return jsonMapper.writeValueAsString(data)
+    }
+
+    /**
+     * Parses a JSON string into a JSON object.
+     *
+     * @param data The JSON string to parse
+     * @return A [LaikiJsonObject] containing the parsed data
+     */
+    override fun readJsonObject(data: String): LaikiJsonObject {
+        return jsonMapper.readValue<LaikiJsonObjectImpl>(data)
     }
 
     /**
@@ -148,7 +170,7 @@ class LaikiImpl : Laiki {
             }
 
             runtimeContainer.resources.init(container.getResourceTypes())
-            val parser = Parser(container, runtimeContainer)
+            val parser = Parser(container, runtimeContainer, objectMapper)
             val preProcessorRunner = PreProcessorRunner(container)
             val workflowRunner = WorkflowRunner(container)
             val deployRunner = DeployerRunner(container)
@@ -181,28 +203,22 @@ class LaikiImpl : Laiki {
     val outputImpl = LaikiOutputImpl()
     override val output: LaikiOutput = outputImpl
 
-    companion object {
-        /**
-         * Creates and configures the YAML object mapper for parsing and serializing YAML content.
-         *
-         * The mapper is configured with:
-         * - Koltin module support for Kotlin specific features
-         * - KEBAB_CASE property naming strategy
-         * - Custom deserializers for [LaikiJsonObject] and [LaikiJsonList] types
-         *
-         * @return An initialized ObjectMapper instance
-         */
-        fun createObjectMapper(): ObjectMapper {
-            val module = SimpleModule()
-            module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
-            module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
+    init {
+        val module = SimpleModule()
+        module.addDeserializer(Map::class.java, LaikiJsonObjectDeserializer())
+        module.addDeserializer(List::class.java, LaikiJsonListDeserializer())
 
-            return YAMLMapper.builder()
-                .addModule(kotlinModule())
-                .propertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
-                .addModule(module)
-                .build();
-        }
+        objectMapper = YAMLMapper.builder()
+            .addModule(kotlinModule())
+            .propertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
+            .addModule(module)
+            .build();
+
+        jsonMapper = JsonMapper.builder()
+            .addModule(kotlinModule())
+            .propertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
+            .addModule(module)
+            .build();
 
     }
 }

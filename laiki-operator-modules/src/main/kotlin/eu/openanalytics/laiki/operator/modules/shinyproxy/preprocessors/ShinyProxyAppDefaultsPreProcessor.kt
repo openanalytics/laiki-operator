@@ -125,7 +125,7 @@ class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< S
             listOf()
         }
         val result = patch1Parsed + laiki.parseJsonPatch(patch2)
-        return laiki.writeJson(result)
+        return laiki.writeYaml(result)
     }
 
     private fun getAsList(data: LaikiJsonObject, key: String): LaikiJsonList<Any> {

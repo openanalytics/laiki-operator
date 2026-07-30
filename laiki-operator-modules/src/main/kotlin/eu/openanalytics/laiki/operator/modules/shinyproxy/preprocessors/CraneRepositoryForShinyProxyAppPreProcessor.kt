@@ -124,7 +124,7 @@ class CraneRepositoryForShinyProxyAppPreProcessor : LaikiPreProcessor<ShinyProxy
             )
         }
 
-        val patch = laiki.createMutableJsonObject(mapOf("patches" to laiki.writeJson(additionalPatches)))
+        val patch = laiki.createMutableJsonObject(mapOf("patches" to laiki.writeYaml(additionalPatches)))
         result.getOrCreateList("kubernetes-authorized-pod-patches").assertType<LaikiMutableJsonObject>("object").add(patch)
         return Result.success(ShinyProxyApp(LaikiSpec(result), resource.metadata))
     }
