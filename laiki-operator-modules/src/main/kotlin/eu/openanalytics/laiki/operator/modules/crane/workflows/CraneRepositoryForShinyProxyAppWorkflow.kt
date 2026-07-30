@@ -58,7 +58,7 @@ class CraneRepositoryForShinyProxyAppWorkflow : LaikiWorkflow<ShinyProxyApp, Cra
                 .addDataVolume(
                     resource.spec.getSpec().getStringOrError("id"),
                     dataVolume,
-                    resource.metadata.src.copy(workflow = name))
+                    resource.metadata.src.copy(workflow = type))
         }
     }
 

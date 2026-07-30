@@ -32,8 +32,33 @@ import eu.openanalytics.laiki.operator.api.validationError
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 import eu.openanalytics.laiki.operator.modules.shinyproxy.support.parseDockerImage
 
+/**
+ * Pre-processor that converts container tag definitions to ShinyProxy parameter configurations.
+ *
+ * This pre-processor transforms [ShinyProxyApp] resources that specify `container-tags` into
+ * resources that use ShinyProxy parameters. It creates parameter definitions and value sets
+ * that allow users to select different container tags at runtime, and injects the selected
+ * tag into the container image reference.
+ *
+ * Users define tags as a list with `name` and `tag` properties. The pre-processor creates
+ * a parameter named `tag` with the selected tag value substituted into the container image.
+ */
 class ShinyProxyAppTagsToParametersPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<ShinyProxyAppTagsToParametersPreProcessor>()) {
 
+    /**
+     * Process a [ShinyProxyApp] resource and convert container tags to parameters.
+     *
+     * This function checks if the resource specifies `container-tags`:
+     * - If not present, returns the resource unchanged
+     * - If present:
+     *     - Validates that `container-image` is specified without a tag
+     *     - Converts tag definitions to ShinyProxy parameter configurations
+     *     - Injects the parameter reference into the container image reference
+     *
+     * @param resource The ShinyProxyApp resource to process
+     * @param preProcessorConfigs The matching pre-processor configuration objects (not used in this implementation)
+     * @return A Result containing the transformed ShinyProxyApp with parameters, or an error if validation fails
+     */
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> = runCatching {
         val result = resource.spec.getSpec().toMutable()
         if (!result.containsKey("container-tags")) {

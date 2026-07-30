@@ -77,7 +77,6 @@ class DeploymentStatusChecker {
         return Status(false, false)
     }
 
-
     private fun getReplicaSet(deployment: Deployment, deploymentTime: OffsetDateTime): ReplicaSet? {
         return LaikiModules.k8sClient.apps().replicaSets()
             .inNamespace(deployment.metadata.namespace)

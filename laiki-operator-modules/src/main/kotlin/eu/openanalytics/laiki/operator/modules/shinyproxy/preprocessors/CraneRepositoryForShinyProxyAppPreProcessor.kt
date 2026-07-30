@@ -31,8 +31,33 @@ import eu.openanalytics.laiki.operator.api.assertType
 import eu.openanalytics.laiki.operator.api.laiki
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 
+/**
+ * Pre-processor that mounts a Crane repository in ShinyProxy applications.
+ *
+ * This pre-processor transforms ShinyProxyApp resources that specify a `crane-data-repository`
+ * to mount a PersistentVolumeClaim containing Crane report data. It adds `volume` and `volumeMount`
+ * configurations to the Kubernetes pod specification, making the Crane data available at
+ * `/mnt/data` within the container.
+ *
+ * Users configure this by defining a `crane-data-repository` in their ShinyProxyApp spec
+ * and ensuring a matching PreProcessorConfig references a Crane PVC name. The data is
+ * mounted read-only or read-write based on the `mount-read-only` property.
+ */
 class CraneRepositoryForShinyProxyAppPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT<CraneRepositoryForShinyProxyAppPreProcessor>()) {
 
+    /**
+     * Process a ShinyProxyApp resource and add Crane data repository access.
+     *
+     * This function checks if the resource specifies `crane-data-repository`:
+     * - If not present, returns the resource unchanged
+     * - If present:
+     *    - Validates that exactly one matching pre-processor configuration exists
+     *    - Adds Kubernetes pod patches to mount the Crane PVC at `/mnt/data`
+     *
+     * @param resource The ShinyProxyApp resource to process
+     * @param preProcessorConfigs The matching pre-processor configuration objects; must contain exactly one config with the Crane PVC name
+     * @return A Result containing the transformed ShinyProxyApp with volume mounts, or an error if validation fails
+     */
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> {
         val craneSpec = resource.spec.getSpec().getObjectOrNull("crane-data-repository")
         if (preProcessorConfigs.size != 1) {

@@ -33,8 +33,30 @@ import eu.openanalytics.laiki.operator.api.equalsFuzzyKey
 import eu.openanalytics.laiki.operator.api.laiki
 import eu.openanalytics.laiki.operator.modules.shinyproxy.ShinyProxyApp
 
+/**
+ * Pre-processor that applies `fallback`, `override`, and `append` configurations to ShinyProxyApp resources.
+ *
+ * This pre-processor allows multiple pre-processor configs. These are applied in a non-determistic order,
+ * with later configurations overriding earlier ones.
+ *
+ * Supported operations:
+ * - `fallback`: Sets values only when they are not already defined in the [ShinyProxyApp] resource
+ * - `override`: Unconditionally replaces existing values with new ones
+ * - `append`: Adds values to existing lists or merges objects when keys don't exist
+ */
 class ShinyProxyAppDefaultsPreProcessor : LaikiPreProcessor<ShinyProxyApp>(CT< ShinyProxyAppDefaultsPreProcessor>()) {
 
+    /**
+     * Process a [ShinyProxyApp] resource and apply configuration defaults.
+     *
+     * This function processes all matching pre-processor configurations, applying their
+     * fallback, override, and append settings to the resource specification. Configurations
+     * are processed in a non-deterministic order, with later configurations overriding earlier ones.
+     *
+     * @param resource The ShinyProxyApp resource to process
+     * @param preProcessorConfigs The matching pre-processor configuration objects containing the desired settings
+     * @return A Result containing the transformed ShinyProxyApp with applied defaults, or an error if processing fails
+     */
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> = runCatching {
         val result = resource.spec.getSpec().toMutable()
 
