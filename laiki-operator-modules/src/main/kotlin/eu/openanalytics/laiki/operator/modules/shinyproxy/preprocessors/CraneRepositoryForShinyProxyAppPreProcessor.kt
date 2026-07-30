@@ -61,7 +61,7 @@ class CraneRepositoryForShinyProxyAppPreProcessor : LaikiPreProcessor<ShinyProxy
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> {
         val craneSpec = resource.spec.getSpec().getObjectOrNull("crane-data-repository") ?: return Result.success(resource)
         if (preProcessorConfigs.size != 1) {
-            throw LaikiInternalException("This pre-processor requires exactly one matching PreProcessorConfig")
+            throw LaikiInternalException("This pre-processor requires exactly one matching PreProcessorConfig, found ${preProcessorConfigs.size} configs, required for ShinyProxyApp with id ${resource.spec.getSpec().getStringOrNull("id")}")
         }
         val preProcessorConfig = preProcessorConfigs.first()
         val claimName = preProcessorConfig.spec.getSpec().getStringOrError("crane-pvc-name")
