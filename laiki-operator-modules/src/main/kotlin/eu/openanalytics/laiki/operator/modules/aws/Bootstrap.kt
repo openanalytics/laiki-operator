@@ -24,30 +24,30 @@ import eu.openanalytics.laiki.operator.api.CT
 import eu.openanalytics.laiki.operator.api.LaikiContainer
 import eu.openanalytics.laiki.operator.api.LaikiModuleBootstrap
 import eu.openanalytics.laiki.operator.api.LaikiRuntimeContainer
-import eu.openanalytics.laiki.operator.modules.aws.preprocessors.ShinyProxyAppGetMostRecentTagFromEcr
+import eu.openanalytics.laiki.operator.modules.aws.deployers.AwsEcrRepositoryDeployer
+import eu.openanalytics.laiki.operator.modules.aws.targets.AwsEcrRepositoryTarget
+import eu.openanalytics.laiki.operator.modules.aws.workflows.AwsEcrRepositoryWorkflow
 
 /**
- * Bootstrap class for the AWS module, registering AWS-specific pre-processors.
+ * Bootstraps the AWS module for Laiki.
  *
- * This module extends the Laiki operator with AWS-specific functionality,
- * specifically the ability to automatically retrieve the most recent container
- * image tag from Amazon ECR for ShinyProxy applications.
- *
- * @see LaikiModuleBootstrap
- * @see ShinyProxyAppGetMostRecentTagFromEcr
+ * Registers the AWS ECR resource type, target type, workflow, and deployer
+ * with the Laiki container during module initialization.
  */
 class Bootstrap : LaikiModuleBootstrap {
 
     /**
-     * Register AWS-specific pre-processors with the Laiki container.
+     * Registers AWS module components with the Laiki container.
      *
-     * This method registers the ShinyProxyAppGetMostRecentTagFromEcr pre-processor
-     * so that it can process ShinyProxyApp resources during the pre-processing phase.
-     *
-     * @param laikiContainer The Laiki container to register components with
+     * @param laikiContainer The container to register components with
+     * @param laikiRuntimeContainer The runtime container for runtime state
      */
     override fun bootstrap(laikiContainer: LaikiContainer, laikiRuntimeContainer: LaikiRuntimeContainer) {
-        laikiContainer.registerPreProcessor(CT(), ShinyProxyAppGetMostRecentTagFromEcr())
+        laikiContainer.registerResourceType(CT(), ::AwsEcrRepository)
+        laikiContainer.registerTargetType(CT(), ::AwsEcrRepositoryTarget)
+
+        laikiContainer.registerWorkflow(CT(), CT(), AwsEcrRepositoryWorkflow())
+        laikiContainer.registerDeployer(CT(), AwsEcrRepositoryDeployer())
     }
 
     override fun name() = "AWS"

@@ -71,12 +71,28 @@ interface Laiki {
     fun parseJsonPatch(json: String): LaikiJsonList<LaikiJsonObject>
 
     /**
+     * Serializes any data object to a YAML string.
+     *
+     * @param data The object to serialize to YAML
+     * @return A YAML string representation of the provided data
+     */
+    fun writeYaml(data: Any): String
+
+    /**
      * Serializes any data object to a JSON string.
      *
      * @param data The object to serialize to JSON
      * @return A JSON string representation of the provided data
      */
     fun writeJson(data: Any): String
+
+    /**
+     * Parses a JSON string into a JSON object.
+     *
+     * @param data The JSON string to parse
+     * @return A [LaikiJsonObject] containing the parsed data
+     */
+    fun readJsonObject(data: String): LaikiJsonObject
 
     /**
      * Executes the main Laiki workflow: parsing input, preprocessing resources,

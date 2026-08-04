@@ -59,21 +59,46 @@ class CraneRepositoryForShinyProxyAppPreProcessor : LaikiPreProcessor<ShinyProxy
      * @return A Result containing the transformed ShinyProxyApp with volume mounts, or an error if validation fails
      */
     override fun process(resource: ShinyProxyApp, preProcessorConfigs: List<LaikiPreProcessorConfig<out LaikiPreProcessor<out LaikiResource>>>): Result<ShinyProxyApp> {
-        val craneSpec = resource.spec.getSpec().getObjectOrNull("crane-data-repository")
+        val craneSpec = resource.spec.getSpec().getObjectOrNull("crane-data-repository") ?: return Result.success(resource)
         if (preProcessorConfigs.size != 1) {
-            throw LaikiInternalException("This pre-processor requires exactly one matching PreProcessorConfig")
+            throw LaikiInternalException("This pre-processor requires exactly one matching PreProcessorConfig, found ${preProcessorConfigs.size} configs, required for ShinyProxyApp with id ${resource.spec.getSpec().getStringOrNull("id")}")
         }
         val preProcessorConfig = preProcessorConfigs.first()
         val claimName = preProcessorConfig.spec.getSpec().getStringOrError("crane-pvc-name")
 
-        if (craneSpec != null) {
-            val result = resource.spec.getSpec().toMutable()
+        val result = resource.spec.getSpec().toMutable()
 
-            val readOnly = craneSpec.getBooleanOrNull("mount-read-only") ?: false
-            val additionalPatches = laiki.writeJson(listOf(
+        val readOnly = craneSpec.getBooleanOrNull("mount-read-only") ?: false
+
+        // TODO once #37249 is released, remove this check
+        val containsVolumes = result.getStringOrNull("kubernetes-pod-patches")?.contains("/spec/volumes") == true || result.containsKey("container-volumes")
+        val additionalPatches = if (containsVolumes) {
+            listOf(
                 mapOf(
                     "op" to "add",
-                    // TODO might override existing volumes
+                    "path" to "/spec/volumes/-",
+                    "value" to mapOf(
+                        "name" to "crane",
+                        "persistentVolumeClaim" to mapOf(
+                            "claimName" to claimName
+                        )
+                    )
+                ),
+                mapOf(
+                    "op" to "add",
+                    "path" to "/spec/containers/0/volumeMounts/-",
+                    "value" to mapOf(
+                        "mountPath" to "/mnt/data",
+                        "name" to "crane",
+                        "subPath" to result.getStringOrError("id"),
+                        "readOnly" to readOnly.toString()
+                    )
+                )
+            )
+        } else {
+            listOf(
+                mapOf(
+                    "op" to "add",
                     "path" to "/spec/volumes",
                     "value" to listOf(
                         mapOf(
@@ -86,7 +111,6 @@ class CraneRepositoryForShinyProxyAppPreProcessor : LaikiPreProcessor<ShinyProxy
                 ),
                 mapOf(
                     "op" to "add",
-                    // TODO might override existing volumeMounts
                     "path" to "/spec/containers/0/volumeMounts",
                     "value" to listOf(
                         mapOf(
@@ -97,13 +121,12 @@ class CraneRepositoryForShinyProxyAppPreProcessor : LaikiPreProcessor<ShinyProxy
                         )
                     )
                 )
-            ))
-
-            val patch = laiki.createMutableJsonObject(mapOf("patches" to additionalPatches))
-            result.getOrCreateList("kubernetes-authorized-pod-patches").assertType<LaikiMutableJsonObject>("object").add(patch)
-            return Result.success(ShinyProxyApp(LaikiSpec(result), resource.metadata))
+            )
         }
-        return Result.success(resource)
+
+        val patch = laiki.createMutableJsonObject(mapOf("patches" to laiki.writeYaml(additionalPatches)))
+        result.getOrCreateList("kubernetes-authorized-pod-patches").assertType<LaikiMutableJsonObject>("object").add(patch)
+        return Result.success(ShinyProxyApp(LaikiSpec(result), resource.metadata))
     }
 
 }

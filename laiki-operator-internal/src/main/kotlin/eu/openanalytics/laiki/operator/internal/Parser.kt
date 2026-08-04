@@ -40,6 +40,7 @@ import org.apache.commons.io.filefilter.DirectoryFileFilter
 import org.apache.commons.io.filefilter.RegexFileFilter
 import tools.jackson.databind.exc.MismatchedInputException
 import tools.jackson.databind.exc.UnrecognizedPropertyException
+import tools.jackson.dataformat.yaml.YAMLMapper
 import java.io.File
 
 /**
@@ -51,9 +52,7 @@ import java.io.File
  * @param container The container containing the available types
  * @param runtimeContainer The container to populate with parsed configuration
  */
-class Parser(private val container: Container, private val runtimeContainer: RuntimeContainer) {
-
-    private val objectMapper = LaikiImpl.createObjectMapper()
+class Parser(private val container: Container, private val runtimeContainer: RuntimeContainer, private val objectMapper: YAMLMapper) {
 
     /**
      * Parses all YAML files in the input directory and populates the [RuntimeContainer].

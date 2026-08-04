@@ -60,8 +60,12 @@ class CraneReportToShinyAppWorkflow(private val laikiRuntimeContainer: LaikiRunt
      * @param targets The ShinyProxy target to add the report configuration to
      * @return A Result indicating success or failure with a validation error
      */
-    override fun process(resource: CraneReport, targets: LaikiTargets<ShinyProxyTarget>) = runCatching {
+    override fun process(resource: CraneReport, targets: LaikiTargets<ShinyProxyTarget>): Result<Unit> = runCatching {
         val result = resource.spec.getSpec().toMutable()
+
+        if (result.getBooleanOrNull("add-to-shinyproxy") != true) {
+            return Result.success(Unit)
+        }
 
         val shinyProxyTarget = targets.getMatchingTarget(resource, false)
         val craneTarget = laikiRuntimeContainer.getTargets(CT<CraneTarget>())?.getMatchingTarget(resource) ?: throw LaikiValidationException(
