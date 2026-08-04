@@ -8,7 +8,7 @@
     <groupId>eu.openanalytics.laiki</groupId>
     <inceptionYear>2024</inceptionYear>
     <name>laiki-operator</name>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <organization>
@@ -29,7 +29,7 @@
         <kotlin.compiler.jvmTarget>21</kotlin.compiler.jvmTarget>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <laiki.version>0.1.0-SNAPSHOT</laiki.version>
+        <laiki.version>0.1.0</laiki.version>
         <!-- Dependency versions: -->
         <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
         <kotlin.coroutines.version>1.11.0</kotlin.coroutines.version>
